@@ -1039,18 +1039,6 @@ th:last-child {
   color: #fff !important;
 }
 
-/* Demo: gut sichtbarer grüner Spenden-CTA auf der Startseite */
-body[data-page="start"] .navlinks .main-nav-cta {
-  background: #28754b !important;
-  border-color: #185438 !important;
-  color: #fff !important;
-  box-shadow: 3px 3px 0 #123d2a !important;
-}
-body[data-page="start"] .navlinks .main-nav-cta:hover,
-body[data-page="start"] .navlinks .main-nav-cta:focus-visible {
-  background: #1a5b3a !important;
-  color: #fff !important;
-}
 .poster-winti {
   background: #c9202f !important;
   color: #fff !important;
