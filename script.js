@@ -172,7 +172,8 @@
 
   document.querySelectorAll("[data-copy]").forEach((button) => {
     button.addEventListener("click", async () => {
-      const url = shareUrl("start");
+      const target = button.dataset.copy === "#petition" ? "petition" : "start";
+      const url = shareUrl(target);
       try {
         await navigator.clipboard.writeText(url);
         notify("Link kopiert!");
