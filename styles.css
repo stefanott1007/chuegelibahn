@@ -2402,3 +2402,18 @@ body {
 #petition .petition-faq { padding-top: clamp(44px,5vw,65px); }
 #spenden .donation-faq .faq,
 #petition .petition-faq .faq { max-width: 100%; }
+
+/* Petitionsplakat: lange Wörter auch auf schmalen Ansichten lesbar halten. */
+#petition .share-poster-title {
+  font-size: clamp(2rem, 4.3vw, 3.75rem);
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  #petition .share-poster {
+    padding: 28px 24px;
+  }
+  #petition .share-poster-title {
+    font-size: clamp(2rem, 9vw, 3.5rem);
+  }
+}
