@@ -1930,7 +1930,7 @@ body {
 
 /* Page details and shared footer / sharing panel. */
 .brand-location {
-  color: #608267;
+  color: var(--winti-red);
 }
 .forest-placeholder {
   display: flex;
@@ -2416,4 +2416,10 @@ body {
   #petition .share-poster-title {
     font-size: clamp(2rem, 9vw, 3.5rem);
   }
+}
+
+/* Poetry quote contributed by Bruno Hächler */
+.poem-quote {
+  white-space: pre-line;
+  line-height: 1.6;
 }
