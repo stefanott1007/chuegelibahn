@@ -40,7 +40,12 @@
             </div>
             <div class="form-card">
               <h3 class="form-title">Jetzt Petition unterschreiben</h3>
-              <form id="petition-form">
+              <form id="petition-form" action="/api/petition" method="post" aria-describedby="petition-note">
+                <input type="hidden" name="consent_version" value="2026-12-02.1" />
+                <div hidden aria-hidden="true">
+                  <label for="petition-website">Website (bitte leer lassen)</label>
+                  <input id="petition-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+                </div>
                 <div class="two-fields">
                   <div class="field">
                     <label for="first">Vorname *</label
@@ -65,24 +70,31 @@
                 </div>
                 <div class="field">
                   <label for="email">E-Mail *</label
-                  ><input autocomplete="email" id="email" name="email" required="" type="email" />
+                  ><input autocomplete="email" id="email" name="email" maxlength="254" required="" type="email" />
                 </div>
                 <div class="checkline">
-                  <input id="consent" type="checkbox" /><label for="consent"
+                  <input id="consent" name="newsletter" value="yes" type="checkbox" /><label for="consent"
                     >Ich möchte per E-Mail Neuigkeiten zur Petition und gelegentlich auch Tipps und Angebote rund um Natur, Spielen und Kinder erhalten, zum Beispiel vom WWF (freiwillig).</label
                   >
                 </div>
-                <p class="smallprint form-note">
+                <div id="petition-pilot" hidden>
+                  <div class="field">
+                    <label for="petition-pilot-code">Persönlicher Testcode *</label>
+                    <input id="petition-pilot-code" name="pilot_code" type="password" autocomplete="off" maxlength="64" pattern="[a-f0-9]{64}" disabled />
+                  </div>
+                  <p class="smallprint">Interner Test: Verwende nur deine freigegebene E-Mail-Adresse. Diese Unterschrift zählt nicht öffentlich.</p>
+                </div>
+                <p class="smallprint form-note" id="petition-note">
                   Infos zum Umgang mit Daten findest du im <a href="datenschutz.html">Datenschutz</a>.
-                  Aktuell im Testbetrieb: Es werden noch keine Unterschriften übermittelt oder gespeichert.
+                  <span id="petition-mode" role="status"></span>
                 </p>
-                <button class="btn full" type="submit">Unterschrift testen →</button>
+                <noscript><p class="smallprint">Wenn du eine Vorschau testest, verwende erfundene Namen und eine Adresse wie name@example.test.</p></noscript>
+                <button class="btn full" type="submit">Petition unterschreiben →</button>
+                <p class="smallprint form-note" id="petition-error" role="alert" hidden></p>
               </form>
               <div class="result" id="petition-result" role="status">
-                <h3>Danke fürs Ausprobieren! 🎉</h3>
-                <p>
-                  Das war ein Test: Deine Eingabe wurde nicht als echte Unterschrift übermittelt. Sobald die Sammlung startet, freuen wir uns über deine Unterstützung.
-                </p>
+                <h3>Danke fürs Mitmachen! 🎉</h3>
+                <p id="petition-result-message"></p>
                 <div class="chip-row">
                   <button class="btn small" data-share="petition">Petition teilen ↗</button>
                 </div>
@@ -113,7 +125,7 @@
               <div class="petition-next-copy">
                 <h2>20’000 Stimmen. Eine Idee.</h2>
                 <p>Mit der Petition möchten wir dem Stadtrat Winterthur zeigen, wie viele Menschen sich mehr naturnahe Spielmöglichkeiten für Kinder wünschen. Wir bitten ihn, Möglichkeiten für solche Orte zu prüfen.</p>
-                <p>Nach der Sammlung möchten wir die Unterschriften persönlich überreichen. Über die Antwort der Stadt und die nächsten Schritte halten wir dich auf dem Laufenden.</p>
+                <p>Nach der Sammlung möchten wir die Unterschriften persönlich überreichen. Mit deiner Newsletter-Einwilligung informieren wir dich über die Antwort der Stadt und die nächsten Schritte.</p>
               </div>
               <aside class="petition-followup" aria-label="Stand und Ablauf der Petition">
                 <div class="petition-followup-label">Deine Stimme zählt</div>
@@ -121,8 +133,8 @@
                 <div class="progress-wrap petition-progress">
                   <div class="progress-head">
                     <div>
-                      <strong data-petition-count="">0</strong>
-                      <div class="muted">Testzähler auf diesem Gerät</div>
+                      <strong data-petition-count="">–</strong>
+                      <div class="muted" data-petition-count-label>Gespeicherte Unterschriften</div>
                     </div>
                     <span>Ziel: 20’000</span>
                   </div>
