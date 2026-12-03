@@ -372,8 +372,8 @@ test("Brevo preflight uses sandbox delivery and never writes a contact", async (
   assert.deepEqual(message.to, [{ email: "preview@example.test" }]);
 });
 
-test("Netlify Server exposes only the petition API", () => {
-  assert.deepEqual(serverConfig, { path: "/api/petition" });
+test("Netlify Server exposes the petition and newsletter APIs", () => {
+  assert.deepEqual(serverConfig, { path: ["/api/petition", "/api/newsletter"] });
 });
 
 test("Brevo rejects missing, identical or unexpected list IDs", () => {

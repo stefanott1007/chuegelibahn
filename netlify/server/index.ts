@@ -1,7 +1,16 @@
-import type { Config } from "@netlify/server";
+import type { Config, Context } from "@netlify/server";
 import { getPetitionDatabase } from "../../db/index.ts";
+import { createNewsletterHandler } from "../newsletter/http.mjs";
 import { createPetitionHandler } from "../petition/http.mjs";
 
-export default createPetitionHandler(getPetitionDatabase);
+const petition = createPetitionHandler(getPetitionDatabase);
+const newsletter = createNewsletterHandler(getPetitionDatabase);
 
-export const config: Config = { path: "/api/petition" };
+export default function handleRequest(request: Request, context: Context) {
+  const path = new URL(request.url).pathname;
+  if (path === "/api/petition") return petition(request, context);
+  if (path === "/api/newsletter") return newsletter(request, context);
+  return new Response(null, { status: 404 });
+}
+
+export const config: Config = { path: ["/api/petition", "/api/newsletter"] };
