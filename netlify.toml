@@ -1,0 +1,10 @@
+[build]
+  command = "mkdir -p public && cp *.html styles.css script.js videoplayback.mp4 public/ && cp -R bilder public/"
+  publish = "public"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[dev]
+  framework = "#static"
+  publish = "."

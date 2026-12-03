@@ -22,11 +22,10 @@
   window.addEventListener("hashchange", redirectLegacyLink);
 
   const storageKey = "kuegelibahn-winti-demo-v1";
-  const state = { signatures: 0, total: 0, amount: 80 };
+  const state = { total: 0, amount: 80 };
 
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
-    state.signatures = Math.max(0, Math.min(20000, Number(saved.signatures) || 0));
     state.total = Math.max(0, Math.min(1000000, Number(saved.total) || 0));
   } catch {
     // The demo also works when browser storage is unavailable.
@@ -34,13 +33,8 @@
 
   function save() {
     try {
-      localStorage.setItem(
-        storageKey,
-        JSON.stringify({
-          signatures: state.signatures,
-          total: state.total,
-        }),
-      );
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      localStorage.setItem(storageKey, JSON.stringify({ ...saved, total: state.total }));
     } catch {
       // Keep the current page usable without persistent storage.
     }
@@ -51,17 +45,11 @@
   }
 
   function render() {
-    document.querySelectorAll("[data-petition-count]").forEach((element) => {
-      element.textContent = state.signatures.toLocaleString("de-CH");
-    });
     document.querySelectorAll("[data-donation-total]").forEach((element) => {
       element.textContent = money(state.total);
     });
     document.querySelectorAll("[data-progress-bar]").forEach((element) => {
       element.style.width = Math.min(100, (state.total / 5800) * 100) + "%";
-    });
-    document.querySelectorAll("[data-petition-progress]").forEach((element) => {
-      element.style.width = Math.min(100, (state.signatures / 20000) * 100) + "%";
     });
 
     const chosenAmount = document.getElementById("chosen-amount");
@@ -99,17 +87,89 @@
     toastTimeout = setTimeout(() => toast.classList.remove("show"), 3800);
   }
 
-  // Each form is only present on its own page.
-  document.getElementById("petition-form")?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (!event.currentTarget.reportValidity()) return;
-    state.signatures++;
-    save();
-    render();
-    document.getElementById("petition-result").classList.add("visible");
-    event.currentTarget.reset();
-    notify("Demo-Unterschrift gezählt – nichts wurde versendet.");
-  });
+  const petitionForm = document.getElementById("petition-form");
+  if (petitionForm) {
+    const submit = petitionForm.querySelector('[type="submit"]');
+    const modeNote = document.getElementById("petition-mode");
+    const error = document.getElementById("petition-error");
+    const result = document.getElementById("petition-result");
+    const pilotFields = document.getElementById("petition-pilot");
+    const pilotCode = document.getElementById("petition-pilot-code");
+    let petitionMode;
+    let submitting = false;
+
+    function updatePetitionForm() {
+      const pilot = Boolean(pilotFields && pilotCode && petitionMode === "closed" && location.hash === "#petition-pilot");
+      if (pilotFields && pilotCode) {
+        pilotFields.hidden = !pilot;
+        pilotCode.disabled = !pilot;
+        pilotCode.required = pilot;
+        if (!pilot) pilotCode.value = "";
+      }
+      submit.disabled = submitting || !petitionMode || (petitionMode === "closed" && !pilot);
+      submit.textContent = pilot || petitionMode === "preview" ? "Testunterschrift speichern →" : "Petition unterschreiben →";
+    }
+
+    async function refreshPetition() {
+      try {
+        const response = await fetch(petitionForm.action, { cache: "no-store" });
+        if (!response.ok) throw new Error();
+        const { count, mode } = await response.json();
+        if (!Number.isSafeInteger(count) || !["preview", "live", "closed"].includes(mode)) throw new Error();
+
+        petitionMode = mode;
+        modeNote.textContent = mode === "preview"
+          ? "Vorschau: Bitte verwende erfundene Namen und eine Adresse wie name@example.test. Es werden keine E-Mails versendet."
+          : mode === "closed"
+            ? "Die Unterschriftensammlung ist noch nicht freigeschaltet."
+            : "Für deine Unterschrift erhältst du einmalig eine Bestätigung per E-Mail.";
+        document.querySelector("[data-petition-count]").textContent = count.toLocaleString("de-CH");
+        document.querySelector("[data-petition-count-label]").textContent = mode === "preview" ? "Gespeicherte Testunterschriften" : "Gespeicherte Unterschriften";
+        document.querySelector("[data-petition-progress]").style.width = Math.min(100, (count / 20000) * 100) + "%";
+      } catch {
+        if (!petitionMode) modeNote.textContent = "Der aktuelle Stand konnte nicht geladen werden.";
+      }
+    }
+
+    updatePetitionForm();
+    window.addEventListener("hashchange", updatePetitionForm);
+    refreshPetition().finally(updatePetitionForm);
+    petitionForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (submit.disabled || !petitionForm.reportValidity()) return;
+      submitting = true;
+      updatePetitionForm();
+      error.hidden = true;
+      result.classList.remove("visible");
+
+      try {
+        const body = new URLSearchParams(new FormData(petitionForm));
+        if (pilotCode) pilotCode.value = "";
+        const response = await fetch(petitionForm.action, {
+          method: "POST",
+          redirect: "error",
+          headers: { Accept: "application/json" },
+          body,
+        });
+        const { message } = await response.json();
+        if (!response.ok) {
+          error.textContent = message;
+          error.hidden = false;
+          return;
+        }
+        document.getElementById("petition-result-message").textContent = message;
+        result.classList.add("visible");
+        petitionForm.reset();
+        await refreshPetition();
+      } catch {
+        error.textContent = "Die Petition ist vorübergehend nicht erreichbar. Bitte versuche es später erneut.";
+        error.hidden = false;
+      } finally {
+        submitting = false;
+        updatePetitionForm();
+      }
+    });
+  }
 
   const customAmount = document.getElementById("custom-amount");
   document.querySelectorAll("[data-amount]").forEach((button) => {
