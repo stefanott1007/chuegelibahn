@@ -385,6 +385,46 @@ p {
 .checkline label {
   cursor: pointer;
 }
+.newsletter-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+  align-items: center;
+  gap: clamp(26px, 6vw, 86px);
+}
+.newsletter-hero .newsletter-intro h1 {
+  max-width: 13ch;
+  font-size: clamp(2.65rem, 6vw, 5.8rem);
+  text-wrap: balance;
+}
+.newsletter-intro > p {
+  max-width: 34ch;
+  margin-bottom: 0;
+}
+.newsletter-card {
+  padding: clamp(20px, 4vw, 36px);
+}
+.newsletter-card h2 {
+  font-size: clamp(1.55rem, 3vw, 2.25rem);
+  margin-bottom: 20px;
+}
+.page-hero .newsletter-card .smallprint {
+  font-size: .9rem;
+}
+.newsletter-mode:empty {
+  margin: 0;
+}
+.newsletter-card .newsletter-error {
+  color: #9b292b;
+  margin: 12px 0 0;
+}
+@media (max-width: 760px) {
+  .page-hero.newsletter-hero {
+    padding-top: 36px;
+  }
+  .newsletter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .muted,
 .smallprint {
   color: var(--muted);

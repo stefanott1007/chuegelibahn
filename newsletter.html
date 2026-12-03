@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
     <meta content="#f6f5ee" name="theme-color" />
-    <title>Newsletter – Chügelibahn Winti</title>
+    <title>Newsletter – Waldspiel Winti</title>
     <link rel="stylesheet" href="styles.css" />
     <script src="script.js" defer></script>
   </head>
@@ -16,7 +16,7 @@
           ☰ Menü
         </button>
         <nav aria-label="Hauptnavigation" class="navlinks" id="navlinks">
-          <a href="index.html" class="active" aria-current="page">Das Projekt</a
+          <a href="index.html">Das Projekt</a
           ><a href="petition.html">Petition</a><a href="spenden.html">Spenden</a
           ><a href="transparenz.html">Transparenz</a
           ><a class="btn small main-nav-cta" href="spenden.html">Jetzt mithelfen ↗</a>
@@ -24,23 +24,42 @@
       </div>
     </header>
     <main>
-      <section class="page legal-page">
-        <div class="page-hero">
-          <div class="shell">
+      <section class="page-hero newsletter-hero">
+        <div class="shell newsletter-grid">
+          <div class="newsletter-intro">
             <span class="tag">Neues aus Winti</span>
             <h1>Ab und zu Post von uns.</h1>
-            <p>Wie geht es mit der Petition weiter? Was tut sich rund um die Chügelibahn? Wir erzählen dir davon – ganz unkompliziert per E-Mail.</p>
+            <p>Was tut sich rund um die Chügelibahn und die Petition? Wir erzählen dir, wie es weitergeht.</p>
+          </div>
+          <div class="form-card newsletter-card">
+            <h2>Bleib auf dem Laufenden</h2>
+            <p class="newsletter-mode smallprint" id="newsletter-mode" role="status"></p>
+            <form id="newsletter-form" method="post" action="/api/newsletter" aria-describedby="newsletter-note">
+              <input type="hidden" name="consent_version" value="2026-12-03.1" />
+              <div hidden>
+                <label for="newsletter-website">Website (bitte leer lassen)</label>
+                <input id="newsletter-website" name="website" tabindex="-1" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="newsletter-first">Vorname</label>
+                <input id="newsletter-first" name="first" autocomplete="given-name" maxlength="80" required />
+              </div>
+              <div class="field">
+                <label for="newsletter-email">E-Mail-Adresse</label>
+                <input id="newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required />
+              </div>
+              <div class="checkline">
+                <input id="newsletter-consent" name="consent" value="yes" type="checkbox" required />
+                <label for="newsletter-consent">Ich möchte freiwillig E-Mail-Updates von Waldspiel Winti erhalten.</label>
+              </div>
+              <p class="smallprint" id="newsletter-note">Du kannst dich jederzeit abmelden. Mehr im <a href="datenschutz.html#newsletter">Datenschutz</a>.</p>
+              <noscript><p class="smallprint">Für einen Test in der Vorschau verwende bitte erfundene Daten und eine Adresse wie name@example.test.</p></noscript>
+              <button class="btn full" type="submit">Für den Newsletter anmelden →</button>
+              <p class="newsletter-error smallprint" id="newsletter-error" role="alert" hidden></p>
+            </form>
+            <div class="result" id="newsletter-result" role="status" tabindex="-1"></div>
           </div>
         </div>
-        <section class="section">
-          <div class="shell legal-content">
-            <h2>Du möchtest dabei sein?</h2>
-            <p>Du erhältst Neuigkeiten zur Petition und gelegentlich auch Tipps und Angebote rund um Natur, Spielen und Kinder, zum Beispiel vom WWF.</p>
-            <p>Bis unsere automatische Newsletter-Anmeldung eingerichtet ist, kannst du dich ganz einfach per E-Mail anmelden. Mit deiner Nachricht bestätigst du, dass du diese E-Mails erhalten möchtest. Wir geben deine Adresse nicht für fremde Werbung weiter. Du kannst dich jederzeit wieder abmelden.</p>
-            <a class="btn" href="mailto:hallo@chugelibahn-winti.ch?subject=Newsletter%20Ch%C3%BCgelibahn%20Winti%20%E2%80%93%20Anmeldung&amp;body=Hoi%20Stefan%0A%0AIch%20m%C3%B6chte%20per%20E-Mail%20Neuigkeiten%20zur%20Petition%20und%20gelegentlich%20auch%20Tipps%20und%20Angebote%20rund%20um%20Natur%2C%20Spielen%20und%20Kinder%20erhalten%2C%20zum%20Beispiel%20vom%20WWF.%0A%0ALiebe%20Gr%C3%BCsse">Per E-Mail anmelden ↗</a>
-            <p class="smallprint" style="margin-top:18px;">Der Button öffnet dein E-Mail-Programm. Es wird noch kein automatisches Abo über die Website angelegt. Mehr dazu findest du im <a href="datenschutz.html">Datenschutz</a>.</p>
-          </div>
-        </section>
       </section>
     </main>
     <footer class="footer">
@@ -53,7 +72,7 @@
         <div>
           <div>
             <a href="index.html">Das Projekt</a><a href="petition.html">Petition</a
-            ><a href="spenden.html">Spenden</a><a href="transparenz.html">Transparenz</a><a href="newsletter.html">Newsletter</a><a href="ueber-uns.html">Über uns</a>
+            ><a href="spenden.html">Spenden</a><a href="transparenz.html">Transparenz</a><a href="newsletter.html" aria-current="page">Newsletter</a><a href="ueber-uns.html">Über uns</a>
           </div>
           <div class="footer-legal">
             <a href="datenschutz.html">Datenschutz</a>
@@ -62,9 +81,6 @@
         </div>
       </div>
     </footer>
-    <div class="sticky-cta">
-      <a class="btn light" href="petition.html">Petition ✍️</a><a class="btn" href="spenden.html">Spenden 💚</a>
-    </div>
     <div aria-live="polite" class="toast" id="toast" role="status"></div>
   </body>
 </html>

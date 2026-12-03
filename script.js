@@ -171,6 +171,62 @@
     });
   }
 
+  const newsletterForm = document.getElementById("newsletter-form");
+  if (newsletterForm) {
+    const submit = newsletterForm.querySelector('[type="submit"]');
+    const note = document.getElementById("newsletter-mode");
+    const error = document.getElementById("newsletter-error");
+    const result = document.getElementById("newsletter-result");
+    const unavailable = "Die Anmeldung ist gerade nicht erreichbar. Bitte versuche es später noch einmal.";
+    submit.disabled = true;
+    fetch(newsletterForm.action, { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error();
+        const { mode } = await response.json();
+        if (mode === "preview") {
+          note.textContent = "Vorschau: Bitte verwende erfundene Daten, zum Beispiel name@example.test. Es werden keine Kontakte angelegt.";
+        } else if (mode === "closed") {
+          note.textContent = "Die Newsletter-Anmeldung ist noch nicht freigeschaltet.";
+          return;
+        } else if (mode !== "live") {
+          throw new Error();
+        }
+        submit.disabled = false;
+      })
+      .catch(() => { note.textContent = unavailable; });
+
+    newsletterForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (submit.disabled) return;
+      submit.disabled = true;
+      error.hidden = true;
+      result.classList.remove("visible");
+      try {
+        const response = await fetch(newsletterForm.action, {
+          method: "POST",
+          redirect: "error",
+          headers: { Accept: "application/json" },
+          body: new URLSearchParams(new FormData(newsletterForm)),
+        });
+        const { message } = await response.json();
+        if (!response.ok) {
+          error.textContent = message;
+          error.hidden = false;
+          return;
+        }
+        newsletterForm.reset();
+        result.textContent = message;
+        result.classList.add("visible");
+        result.focus();
+      } catch {
+        error.textContent = unavailable;
+        error.hidden = false;
+      } finally {
+        submit.disabled = false;
+      }
+    });
+  }
+
   const customAmount = document.getElementById("custom-amount");
   document.querySelectorAll("[data-amount]").forEach((button) => {
     button.addEventListener("click", () => {

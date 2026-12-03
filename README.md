@@ -1,12 +1,13 @@
 # Kügelibahn Winti
 
-A static website using HTML, CSS and JavaScript, with a Netlify Server and Netlify Database for the petition.
+A static website using HTML, CSS and JavaScript, with a Netlify Server and Netlify Database for the petition and newsletter.
 
 ## Files
 
 
 - `index.html` — project overview
 - `petition.html` — petition form and database-backed count
+- `newsletter.html` — standalone newsletter signup
 - `spenden.html` — donation demo
 - `transparenz.html` — project status, budget and FAQ
 - `styles.css` — shared styling, including responsive layouts
@@ -17,6 +18,12 @@ A static website using HTML, CSS and JavaScript, with a Netlify Server and Netli
 Each HTML page is a complete document. The header, sharing section and footer are repeated deliberately so the site works on any static host without templates or JavaScript-rendered content. When editing these shared sections, update all four pages.
 
 Navigation uses ordinary page links. The original native “Mehr zum Projektstand” button uses JavaScript to navigate while retaining its browser appearance. Previously shared hash links (`/#petition`, `/#spenden`, `/#transparenz`) redirect to the corresponding page.
+
+## Newsletter preview and release
+
+Open `/newsletter.html` in a Netlify Deploy Preview and use a fictional name and an address ending in `@example.test`. Submit with the consent box checked, then repeat with different email capitalisation. Both submissions get a friendly confirmation, but only one simulated consent is stored. Try again without consent or with a different domain to verify rejection. The preview never calls Brevo, even when its credentials are present. `npm test` also checks live-mode behavior with a stub, including the handling of unsubscribed contacts and the existing confirmation-email link.
+
+The public form stays closed until explicitly approved for release. After approval, set `NEWSLETTER_LIVE_ENABLED` to `true` only for production runtime; live mode also requires a published production deploy and the existing Brevo credential and newsletter list ID (6). Before release, confirm that Brevo retains the opt-out status for historical unsubscribes, that campaigns exclude unsubscribed contacts, and that any list-entry automations are intended. If an opt-out was recorded only by removing or deleting the contact, restore it as a suppression in Brevo before release; the API cannot infer an opt-out absent from its records. The signup route only writes to list 6 and does not send confirmation emails or modify existing contact attributes. Failed syncs remain pending and can be retried by submitting the same address again; the original consent is preserved and Brevo is checked before any retry.
 
 ## Safely testing the petition
 

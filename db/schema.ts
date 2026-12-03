@@ -40,3 +40,30 @@ export const rateBuckets = pgTable("petition_rate_buckets", {
   fingerprint: text().notNull(),
   attempts: integer().default(1).notNull(),
 }, (table) => [primaryKey({ columns: [table.bucket, table.fingerprint] })]);
+
+export const newsletterSignups = pgTable("newsletter_signups", {
+  isTest: boolean("is_test").notNull(),
+  email: text().notNull(),
+  firstName: text("first_name").notNull(),
+  grantedAt: timestamp("granted_at", { withTimezone: true }).defaultNow().notNull(),
+  version: text().notNull(),
+  wording: text().notNull(),
+  state: text().$type<"pending" | "simulated" | "subscribed" | "suppressed">().notNull(),
+  retryAfter: timestamp("retry_after", { withTimezone: true }),
+}, (table) => [
+  primaryKey({ columns: [table.isTest, table.email] }),
+  check("newsletter_signup_normalized_email", sql`${table.email} = lower(${table.email})`),
+  check("newsletter_signup_valid_state", sql`
+    (${table.isTest} and ${table.state} = 'simulated' and ${table.retryAfter} is null)
+    or (not ${table.isTest} and (
+      (${table.state} = 'pending' and ${table.retryAfter} is not null)
+      or (${table.state} in ('subscribed', 'suppressed') and ${table.retryAfter} is null)
+    ))
+  `),
+]);
+
+export const newsletterRateBuckets = pgTable("newsletter_rate_buckets", {
+  bucket: timestamp({ withTimezone: true }).notNull(),
+  fingerprint: text().notNull(),
+  attempts: integer().default(1).notNull(),
+}, (table) => [primaryKey({ columns: [table.bucket, table.fingerprint] })]);
