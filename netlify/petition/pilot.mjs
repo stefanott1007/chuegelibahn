@@ -53,7 +53,7 @@ async function pilotAttempt(db, ids, canSend, send) {
   return accepted;
 }
 
-export async function deliverPilotJobs(db, savedJobs, email, config, env, fetcher) {
+export async function deliverPilotJobs(db, savedJobs, { email, firstName }, config, env, fetcher) {
   const confirmation = savedJobs.find(({ kind }) => kind === "confirmation");
   const memberships = savedJobs.filter(({ kind }) => kind === "petition" || kind === "newsletter");
   if (!confirmation || !memberships.some(({ kind }) => kind === "petition")) return;
@@ -65,5 +65,5 @@ export async function deliverPilotJobs(db, savedJobs, email, config, env, fetche
     brevoRequest(apiKey, "/contacts", { email, listIds, updateEnabled: false, emailBlacklisted: true }, fetcher));
   if (!created) return;
   await pilotAttempt(db, [confirmation.id], canSend, () =>
-    brevoRequest(apiKey, "/smtp/email", confirmationMessage(email, confirmation.id, { optIn }), fetcher));
+    brevoRequest(apiKey, "/smtp/email", confirmationMessage(email, confirmation.id, { firstName, optIn }), fetcher));
 }

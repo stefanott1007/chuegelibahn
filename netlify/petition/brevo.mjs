@@ -1,6 +1,7 @@
 import { claimJobs, deliveryRecipient, finishJob } from "./store.mjs";
 
 export const SENDER = { name: "Stefan – Waldspiel Winti", email: "stefan@waldspielwinti.ch" };
+const newsletterUrl = "https://waldspielwinti.ch/newsletter.html";
 
 function readListId(value) {
   const id = Number(value);
@@ -30,18 +31,27 @@ export function brevoRequest(apiKey, path, body, fetcher = fetch) {
   });
 }
 
-export function confirmationMessage(email, id, { optIn = false, sandbox = false } = {}) {
+function escapeHtml(text) {
+  return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
+export function confirmationMessage(email, id, { firstName, optIn = false, sandbox = false }) {
   const headers = { idempotencyKey: id };
   if (sandbox) headers["X-Sib-Sandbox"] = "drop";
-  const thanks = "Danke, dass du die Petition für mehr naturnahe Spielmöglichkeiten in Winterthur unterschrieben hast. Deine Unterschrift ist bei uns eingegangen.";
+  const greeting = `Hoi ${firstName}`;
+  const thanks = "Merci vielmal für deine Unterschrift. Schön, dass du dich für mehr naturnahe Spielmöglichkeiten in Winterthur einsetzt.";
+  const next = "Wie geht's jetzt weiter?";
+  const goal = "Wir sammeln weiter Unterschriften. Unser Ziel sind 20’000 Stimmen. Damit möchten wir dem Stadtrat zeigen, dass sich viele Menschen mehr Platz zum Spielen und Entdecken draussen wünschen.";
+  const handover = "Anschliessend möchten wir die Petition persönlich überreichen.";
   const updates = optIn
-    ? "Du hast dich für Neuigkeiten angemeldet. Wir informieren dich per E-Mail über den weiteren Projektverlauf."
-    : "Ohne zusätzliche Anmeldung erhältst du von uns keine weiteren Projekt-Updates zu dieser Petition.";
+    ? "Schön, dass du auch unsere E-Mail-Updates abonniert hast. Wir halten dich auf dem Laufenden, wie es mit der Petition weitergeht."
+    : "Das ist vorerst die letzte E-Mail, die du von uns erhältst. Möchtest du trotzdem erfahren, wie es mit der Petition weitergeht? Dann melde dich hier für unsere Neuigkeiten an.";
+  const cta = "Ja, ich möchte auf dem Laufenden bleiben";
   return {
     sender: SENDER,
-    subject: "Danke für deine Unterschrift – Waldspiel Winti",
-    textContent: `Hoi\n\n${thanks}\n\n${updates}\n\nLiebe Grüsse\nStefan von Waldspiel Winti`,
-    htmlContent: `<p>Hoi</p><p>${thanks}</p><p>${updates}</p><p>Liebe Grüsse<br>Stefan von Waldspiel Winti</p>`,
+    subject: "Merci für deine Unterschrift",
+    textContent: [greeting, thanks, next, goal, handover, updates, ...(optIn ? [] : [`${cta}: ${newsletterUrl}`]), "Liebe Grüsse\nStefan"].join("\n\n"),
+    htmlContent: `<p>${escapeHtml(greeting)}</p><p>${thanks}</p><p><strong>${next}</strong></p><p>${goal}</p><p>${handover}</p><p>${updates}</p>${optIn ? "" : `<p><a href="${newsletterUrl}">${cta}</a></p>`}<p>Liebe Grüsse<br>Stefan</p>`,
     headers,
     ...(sandbox ? { to: [{ email }] } : { messageVersions: [{ to: [{ email }] }] }),
   };
@@ -55,14 +65,14 @@ async function deliver(db, job, config, fetcher) {
   }
   const recipient = await deliveryRecipient(db, job);
   if (!recipient) return finishJob(db, job, { state: "needs_review", result: "missing_recipient_or_consent" });
-  const { email, optIn } = recipient;
+  const { email, firstName, optIn } = recipient;
 
   let result;
   try {
     const confirmation = job.kind === "confirmation";
     const listId = job.kind === "newsletter" ? config.newsletterListId : config.petitionListId;
     const response = await brevoRequest(config.apiKey, confirmation ? "/smtp/email" : "/contacts",
-      confirmation ? confirmationMessage(email, job.id, { optIn }) : { email, listIds: [listId], updateEnabled: true }, fetcher);
+      confirmation ? confirmationMessage(email, job.id, { firstName, optIn }) : { email, listIds: [listId], updateEnabled: true }, fetcher);
     if (response.ok) {
       result = { state: "accepted", result: null };
     } else {

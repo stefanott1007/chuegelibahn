@@ -85,13 +85,13 @@ export async function claimJobs(db, now = new Date()) {
 }
 
 export async function deliveryRecipient(db, job) {
-  const [recipient] = await db.select({ email: signatures.email, consentId: consents.signatureId }).from(signatures)
+  const [recipient] = await db.select({ email: signatures.email, firstName: signatures.firstName, consentId: consents.signatureId }).from(signatures)
     .leftJoin(consents, eq(consents.signatureId, signatures.id))
     .where(and(
       eq(signatures.id, job.signatureId), eq(signatures.isTest, false),
       job.kind === "newsletter" ? eq(consents.signatureId, job.signatureId) : undefined,
     ));
-  return recipient && { email: recipient.email, optIn: Boolean(recipient.consentId) };
+  return recipient && { email: recipient.email, firstName: recipient.firstName, optIn: Boolean(recipient.consentId) };
 }
 
 export async function finishJob(db, job, result) {

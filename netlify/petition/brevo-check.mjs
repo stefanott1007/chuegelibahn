@@ -34,7 +34,7 @@ export async function checkBrevo(env, fetcher = fetch) {
     {
       label: "Transaktions-API (Brevo-Sandbox, ohne Versand)",
       path: "/smtp/email",
-      body: confirmationMessage("preview@example.test", randomUUID(), { sandbox: true }),
+      body: confirmationMessage("preview@example.test", randomUUID(), { firstName: "Anna", sandbox: true }),
     },
   ];
 

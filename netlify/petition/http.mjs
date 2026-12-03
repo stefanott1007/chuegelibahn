@@ -81,7 +81,7 @@ export function createPetitionHandler(getDatabase, env = process.env, fetcher = 
         if (Date.now() >= pilot.deadline) return closed();
         const savedJobs = await recordSignature(db, input, true, { pilot: true });
         if (savedJobs) {
-          context.waitUntil(deliverPilotJobs(db, savedJobs, input.email, pilot, env, fetcher)
+          context.waitUntil(deliverPilotJobs(db, savedJobs, input, pilot, env, fetcher)
             .catch(() => console.error("Petition: pilot delivery could not be completed")));
         }
         return reply(request, 200, "Testunterschrift erfasst. Sie zählt nicht öffentlich. Bitte prüfe die Bestätigung im Postfach.");
