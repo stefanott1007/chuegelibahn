@@ -140,8 +140,8 @@ test("production confirms once, adds every signer to the petition list and adds 
   const tasks = [];
   const context = { deploy: production, ip: "192.0.2.4", waitUntil: (task) => tasks.push(task) };
   assert.equal((await handler(post({ email: "one@example.org" }), context)).status, 200);
-  assert.equal((await handler(post({ email: "two@example.org", newsletter: "yes" }), context)).status, 200);
-  assert.equal((await handler(post({ email: "ONE@example.org", newsletter: "yes" }), context)).status, 200);
+  assert.equal((await handler(post({ first: "Zoë & Léa", email: "two@example.org", newsletter: "yes" }), context)).status, 200);
+  assert.equal((await handler(post({ first: "Beat", email: "ONE@example.org", newsletter: "yes" }), context)).status, 200);
   await Promise.all(tasks);
   await deliverDueJobs(db, getBrevoConfig(liveEnv), fetcher);
 
@@ -150,17 +150,34 @@ test("production confirms once, adds every signer to the petition list and adds 
   assert.deepEqual(confirmations.map((body) => body.messageVersions[0].to[0].email).sort(), ["one@example.org", "two@example.org"]);
   const withoutOptIn = confirmations.find((body) => body.messageVersions[0].to[0].email === "one@example.org");
   const withOptIn = confirmations.find((body) => body.messageVersions[0].to[0].email === "two@example.org");
+  const commonCopy = [
+    "Merci vielmal für deine Unterschrift. Schön, dass du dich für mehr naturnahe Spielmöglichkeiten in Winterthur einsetzt.",
+    "Wie geht's jetzt weiter?",
+    "Wir sammeln weiter Unterschriften. Unser Ziel sind 20’000 Stimmen. Damit möchten wir dem Stadtrat zeigen, dass sich viele Menschen mehr Platz zum Spielen und Entdecken draussen wünschen.",
+    "Anschliessend möchten wir die Petition persönlich überreichen.",
+  ];
+  const optedInCopy = "Schön, dass du auch unsere E-Mail-Updates abonniert hast. Wir halten dich auf dem Laufenden, wie es mit der Petition weitergeht.";
+  const noOptInCopy = "Das ist vorerst die letzte E-Mail, die du von uns erhältst. Möchtest du trotzdem erfahren, wie es mit der Petition weitergeht? Dann melde dich hier für unsere Neuigkeiten an.";
+  const cta = "Ja, ich möchte auf dem Laufenden bleiben";
+  const newsletterUrl = "https://waldspielwinti.ch/newsletter.html";
+  const signoff = "Liebe Grüsse\nStefan";
   for (const body of confirmations) {
     assert.deepEqual(body.sender, { name: "Stefan – Waldspiel Winti", email: "stefan@waldspielwinti.ch" });
-    assert.match(body.textContent, /Danke,/);
-    assert.match(body.htmlContent, /Danke,/);
+    assert.equal(body.subject, "Merci für deine Unterschrift");
+    for (const paragraph of commonCopy) assert.ok(body.htmlContent.includes(paragraph));
+    assert.ok(body.htmlContent.endsWith("<p>Liebe Grüsse<br>Stefan</p>"));
+    assert.doesNotMatch(body.htmlContent, /<(?:img|svg|header)\b/i);
   }
-  for (const format of ["textContent", "htmlContent"]) {
-    assert.match(withoutOptIn[format], /Ohne zusätzliche Anmeldung/);
-    assert.doesNotMatch(withoutOptIn[format], /Du hast dich für Neuigkeiten angemeldet/);
-    assert.match(withOptIn[format], /Wir informieren dich per E-Mail über den weiteren Projektverlauf/);
-    assert.doesNotMatch(withOptIn[format], /Ohne zusätzliche Anmeldung/);
-  }
+  assert.equal(withoutOptIn.textContent, ["Hoi Anna", ...commonCopy, noOptInCopy, `${cta}: ${newsletterUrl}`, signoff].join("\n\n"));
+  assert.equal(withOptIn.textContent, ["Hoi Zoë & Léa", ...commonCopy, optedInCopy, signoff].join("\n\n"));
+  assert.ok(withoutOptIn.htmlContent.startsWith("<p>Hoi Anna</p>"));
+  assert.ok(withOptIn.htmlContent.startsWith("<p>Hoi Zoë &amp; Léa</p>"));
+  assert.ok(withoutOptIn.htmlContent.includes(noOptInCopy));
+  assert.ok(!withoutOptIn.htmlContent.includes(optedInCopy));
+  assert.ok(withoutOptIn.htmlContent.includes(`<a href="${newsletterUrl}">${cta}</a>`));
+  assert.ok(withOptIn.htmlContent.includes(optedInCopy));
+  assert.ok(!withOptIn.htmlContent.includes(noOptInCopy));
+  assert.doesNotMatch(withOptIn.htmlContent, /<a\b/i);
   assert.notEqual(confirmations[0].headers.idempotencyKey, confirmations[1].headers.idempotencyKey);
   assert.deepEqual(calls.filter(([path]) => path === "/v3/contacts").map(([, body]) => body).sort((left, right) => (
     left.listIds[0] - right.listIds[0] || left.email.localeCompare(right.email)
@@ -221,7 +238,7 @@ test("pilot stores separate test consent and only attempts delivery once to each
   const context = { deploy: production, ip: "192.0.2.7", waitUntil: (promise) => pending.push(promise) };
   const handler = createPetitionHandler(() => db, env, fetcher);
   assert.equal((await handler(pilotSubmission(first), context)).status, 200);
-  assert.equal((await handler(pilotSubmission(second, { newsletter: "yes" }), context)).status, 200);
+  assert.equal((await handler(pilotSubmission(second, { first: "Léa", newsletter: "yes" }), context)).status, 200);
   assert.equal((await handler(pilotSubmission(first, { newsletter: "yes" }), context)).status, 200);
   await Promise.all(pending);
 
@@ -234,6 +251,10 @@ test("pilot stores separate test consent and only attempts delivery once to each
   const mails = calls.filter(([path]) => path === "/v3/smtp/email").map(([, body]) => body);
   assert.deepEqual(mails.map(({ messageVersions }) => messageVersions[0].to[0].email).sort(), [first.email, second.email]);
   assert.ok(mails.every(({ sender, headers }) => sender.email === "stefan@waldspielwinti.ch" && headers.idempotencyKey && !headers["X-Sib-Sandbox"]));
+  const withoutOptIn = mails.find(({ messageVersions }) => messageVersions[0].to[0].email === first.email);
+  const withOptIn = mails.find(({ messageVersions }) => messageVersions[0].to[0].email === second.email);
+  assert.match(withoutOptIn.textContent, /^Hoi Anna\n\n[\s\S]*Ja, ich möchte auf dem Laufenden bleiben/);
+  assert.match(withOptIn.textContent, /^Hoi Léa\n\n[\s\S]*unsere E-Mail-Updates abonniert/);
   assert.equal(calls.length, 4);
 
   const rows = await db.select().from(signatures);
