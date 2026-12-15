@@ -9,4 +9,4 @@ export default async function reconcilePetitionJobs(_request, context) {
   await deliverDueJobs(db, getBrevoConfig(process.env));
 }
 
-export const config = { schedule: "*/15 * * * *" };
+export const config = { schedule: "0 * * * *" };
