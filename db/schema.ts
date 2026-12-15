@@ -22,6 +22,14 @@ export const consents = pgTable("petition_newsletter_consents", {
   wording: text().notNull(),
 });
 
+export const whatsappConsents = pgTable("petition_whatsapp_consents", {
+  signatureId: uuid("signature_id").primaryKey().references(() => signatures.id),
+  phone: text().notNull(),
+  grantedAt: timestamp("granted_at", { withTimezone: true }).defaultNow().notNull(),
+  version: text().notNull(),
+  wording: text().notNull(),
+});
+
 export const jobs = pgTable("petition_brevo_jobs", {
   id: uuid().defaultRandom().primaryKey(),
   signatureId: uuid("signature_id").notNull().references(() => signatures.id),
