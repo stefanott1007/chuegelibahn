@@ -34,7 +34,7 @@ async function getFields(request) {
 }
 
 function validatedSignature(fields, preview, pilot = false) {
-  const keys = new Set(["first", "last", "email", "newsletter", "age_group", "consent_version", "website"]);
+  const keys = new Set(["first", "last", "email", "newsletter", "age_group", "phone", "consent_version", "website"]);
   if (pilot) keys.add("pilot_code");
   if (Array.from(fields.keys()).some((key) => !keys.has(key) || fields.getAll(key).length !== 1)) return null;
   const firstName = (fields.get("first") ?? "").trim().normalize("NFC");
@@ -42,12 +42,15 @@ function validatedSignature(fields, preview, pilot = false) {
   const email = (fields.get("email") ?? "").trim().toLowerCase();
   const newsletter = fields.get("newsletter");
   const ageGroup = fields.get("age_group") || null;
+  const phoneRaw = (fields.get("phone") ?? "").trim();
+  const phone = phoneRaw.replace(/[\s().-]/g, "").replace(/^0(?=\d)/, "+41");
+  const phoneValid = !phoneRaw || (phoneRaw.length <= 32 && /^\+[1-9]\d{7,14}$/.test(phone));
   const namesValid = [firstName, lastName].every((name) => name.length <= 80 && /\p{L}/u.test(name) && !/[\p{Cc}<>]/u.test(name));
   const emailValid = email.length <= 254 && email.indexOf("@") <= 64 &&
     /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(email);
-  if (!namesValid || !emailValid || ![null, "yes"].includes(newsletter) || ![null, "under18", "18-29", "30-44", "45-59", "60plus"].includes(ageGroup) || fields.get("consent_version") !== CONSENT_VERSION) return null;
+  if (!namesValid || !emailValid || !phoneValid || ![null, "yes"].includes(newsletter) || ![null, "under18", "18-29", "30-44", "45-59", "60plus"].includes(ageGroup) || fields.get("consent_version") !== CONSENT_VERSION) return null;
   if (preview ? !email.endsWith("@example.test") : /\.(test|example|invalid|localhost)$/.test(email)) return null;
-  return { firstName, lastName, email, ageGroup, optIn: newsletter === "yes" };
+  return { firstName, lastName, email, ageGroup, phone: phoneRaw ? phone : null, optIn: newsletter === "yes" };
 }
 
 export function createPetitionHandler(getDatabase, env = process.env, fetcher = fetch) {
