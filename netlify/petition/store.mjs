@@ -1,10 +1,13 @@
 import { createHash } from "node:crypto";
 import { and, count, eq, exists, inArray, lt, lte, ne, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { consents, jobs, rateBuckets, signatures } from "../../db/schema.ts";
+import { consents, jobs, rateBuckets, signatures, whatsappConsents } from "../../db/schema.ts";
 
-export const CONSENT_VERSION = "2026-12-15.1";
-export const CONSENT_WORDING = "Ja, ich möchte per E-Mail erfahren, wie es mit der Petition weitergeht, und ab und zu Tipps fürs Spielen draussen erhalten. (Freiwillig)";
+export const CONSENT_VERSION = "2026-12-15.2";
+export const CONSENT_WORDING = "Ja, ich möchte per E-Mail erfahren, wie es mit der Petition weitergeht, und ab und zu Tipps fürs Spielen draussen erhalten.";
+
+export const WHATSAPP_CONSENT_VERSION = "2026-12-15.1";
+export const WHATSAPP_CONSENT_WORDING = "Ja, ihr dürft mir einmalig per WhatsApp für meine Unterschrift danken und einen Link zum Weiterleiten schicken.";
 
 export async function countSignatures(db, isTest) {
   const [row] = await db.select({ count: count() }).from(signatures).where(eq(signatures.isTest, isTest));
@@ -18,6 +21,16 @@ export async function recordSignature(db, input, isTest, { pilot = false } = {})
       firstName: input.firstName, lastName: input.lastName, email: input.email, ageGroup: input.ageGroup ?? null, isTest,
     }).onConflictDoNothing({ target: [signatures.isTest, signatures.email] }).returning();
     if (!signed) return false;
+
+    if (input.whatsappPhone) {
+      await transaction.insert(whatsappConsents).values({
+        signatureId: signed.id,
+        phone: input.whatsappPhone,
+        grantedAt: signed.signedAt,
+        version: WHATSAPP_CONSENT_VERSION,
+        wording: WHATSAPP_CONSENT_WORDING,
+      });
+    }
 
     const state = pilot ? "needs_review" : isTest ? "simulated" : "queued";
     const newJobs = [
