@@ -213,12 +213,17 @@ test("optional age group is validated and stored independently of newsletter con
   assert.equal((await db.select().from(consents)).length, 0);
 });
 
-test("petition rejects unexpected phone and WhatsApp fields", async (t) => {
+test("optional phone is stored only when entered and never triggers WhatsApp", async (t) => {
   const db = await database(t);
   const handler = createPetitionHandler(() => db, liveEnv);
   const context = { deploy: preview, ip: "192.0.2.15", waitUntil: () => {} };
-  assert.equal((await handler(post({ email: "bad@example.test", phone: "0791234567" }), context)).status, 400);
-  assert.equal((await handler(post({ email: "bad2@example.test", whatsapp: "yes" }), context)).status, 400);
+  assert.equal((await handler(post({ email: "phone@example.test", phone: "079 123 45 67" }), context)).status, 200);
+  assert.equal((await handler(post({ email: "no-phone@example.test" }), context)).status, 200);
+  assert.equal((await handler(post({ email: "bad@example.test", phone: "abc" }), context)).status, 400);
+  assert.equal((await handler(post({ email: "unexpected@example.test", whatsapp: "yes" }), context)).status, 400);
+  const rows = await db.select().from(signatures);
+  assert.equal(rows.find(({ email }) => email === "phone@example.test").phone, "+41791234567");
+  assert.equal(rows.find(({ email }) => email === "no-phone@example.test").phone, null);
 });
 
 test("a newsletter job without stored consent never calls the newsletter API", async (t) => {
