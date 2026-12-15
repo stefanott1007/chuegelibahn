@@ -15,7 +15,7 @@ export async function recordSignature(db, input, isTest, { pilot = false } = {})
   if (pilot && !isTest) throw new Error("A pilot signature must be a test record");
   return db.transaction(async (transaction) => {
     const [signed] = await transaction.insert(signatures).values({
-      firstName: input.firstName, lastName: input.lastName, email: input.email, ageGroup: input.ageGroup ?? null, isTest,
+      firstName: input.firstName, lastName: input.lastName, email: input.email, ageGroup: input.ageGroup ?? null, phone: input.phone ?? null, isTest,
     }).onConflictDoNothing({ target: [signatures.isTest, signatures.email] }).returning();
     if (!signed) return false;
 
