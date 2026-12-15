@@ -34,14 +34,13 @@ async function getFields(request) {
 }
 
 function validatedSignature(fields, preview, pilot = false) {
-  const keys = new Set(["first", "last", "email", "newsletter", "age_group", "phone", "whatsapp", "consent_version", "website"]);
+  const keys = new Set(["first", "last", "email", "newsletter", "age_group", "phone", "consent_version", "website"]);
   if (pilot) keys.add("pilot_code");
   if (Array.from(fields.keys()).some((key) => !keys.has(key) || fields.getAll(key).length !== 1)) return null;
   const firstName = (fields.get("first") ?? "").trim().normalize("NFC");
   const lastName = (fields.get("last") ?? "").trim().normalize("NFC");
   const email = (fields.get("email") ?? "").trim().toLowerCase();
   const newsletter = fields.get("newsletter");
-  const whatsapp = fields.get("whatsapp");
   const phone = (fields.get("phone") ?? "").trim();
   const normalizedPhone = phone.replace(/[\s().-]/g, "").replace(/^0(?=\d)/, "+41");
   const whatsappPhoneValid = phone.length <= 32 && /^\+[1-9]\d{7,14}$/.test(normalizedPhone);
@@ -49,9 +48,9 @@ function validatedSignature(fields, preview, pilot = false) {
   const namesValid = [firstName, lastName].every((name) => name.length <= 80 && /\p{L}/u.test(name) && !/[\p{Cc}<>]/u.test(name));
   const emailValid = email.length <= 254 && email.indexOf("@") <= 64 &&
     /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(email);
-  if (!namesValid || !emailValid || ![null, "yes"].includes(newsletter) || ![null, "yes"].includes(whatsapp) || (whatsapp === "yes" && !whatsappPhoneValid) || ![null, "under18", "18-29", "30-44", "45-59", "60plus"].includes(ageGroup) || fields.get("consent_version") !== CONSENT_VERSION) return null;
+  if (!namesValid || !emailValid || ![null, "yes"].includes(newsletter) || (newsletter === "yes" && phone.length > 0 && !whatsappPhoneValid) || ![null, "under18", "18-29", "30-44", "45-59", "60plus"].includes(ageGroup) || fields.get("consent_version") !== CONSENT_VERSION) return null;
   if (preview ? !email.endsWith("@example.test") : /\.(test|example|invalid|localhost)$/.test(email)) return null;
-  return { firstName, lastName, email, ageGroup, optIn: newsletter === "yes", whatsappPhone: whatsapp === "yes" ? normalizedPhone : null };
+  return { firstName, lastName, email, ageGroup, optIn: newsletter === "yes", whatsappPhone: newsletter === "yes" && phone.length > 0 && ageGroup !== "under18" ? normalizedPhone : null };
 }
 
 export function createPetitionHandler(getDatabase, env = process.env, fetcher = fetch) {
