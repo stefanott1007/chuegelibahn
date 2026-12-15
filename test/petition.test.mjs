@@ -16,6 +16,9 @@ const origin = "https://waldspielwinti.example.test";
 const endpoint = `${origin}/api/petition`;
 const liveEnv = { PETITION_LIVE_ENABLED: "true", BREVO_API_KEY: "test-only-placeholder", BREVO_PETITION_LIST_ID: "5", BREVO_NEWSLETTER_LIST_ID: "6" };
 const production = { context: "production", published: true };
+
+// The stored opt-in evidence must match the current petition checkbox exactly.
+assert.equal(CONSENT_WORDING, "Ja, ich möchte per E-Mail erfahren, wie es mit der Petition weitergeht, und ab und zu Tipps fürs Spielen draussen erhalten. (Freiwillig)");
 const preview = { context: "deploy-preview", published: false };
 const data = { first: "Anna", last: "Müller", email: "anna@example.test", consent_version: CONSENT_VERSION, website: "" };
 
