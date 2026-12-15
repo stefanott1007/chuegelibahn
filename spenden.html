@@ -5,7 +5,7 @@
     <meta charset="utf-8" />
     <meta content="width=device-width, initial-scale=1" name="viewport" />
     <meta content="#f6f5ee" name="theme-color" />
-    <title>Spenden – Chügelibahn Winterthur</title>
+    <title>Spenden – Waldspiel Winti</title>
 
     <link rel="stylesheet" href="styles.css" />
     <script src="script.js" defer></script>
@@ -40,54 +40,10 @@
               </div>
             </div>
             <div class="form-card">
-              <span class="demo-pill">Checkout-Vorschau · keine Zahlung möglich</span>
               <h3 class="form-title">Deine Unterstützung</h3>
-              <p class="muted">
-                Wähle einen Betrag. Du siehst gleich, welches Dankeschön wir dafür planen. Die
-                sichere Bezahlung mit TWINT wird vor dem Start eingerichtet.
-              </p>
-              <div aria-label="Spendenbetrag" class="chip-row" role="group">
-                <button class="chip" data-amount="25">CHF 25</button
-                ><button class="chip" data-amount="50">CHF 50</button
-                ><button class="chip selected" data-amount="80">CHF 80 · Apéro</button
-                ><button class="chip" data-amount="100">CHF 100 · + Holzkugel</button>
-              </div>
-              <div class="field custom-amount-field">
-                <label for="custom-amount">Anderer Betrag (CHF)</label
-                ><input
-                  id="custom-amount"
-                  max="100000"
-                  min="1"
-                  placeholder="Optional"
-                  step="1"
-                  type="number"
-                />
-              </div>
-              <div class="donation-summary">
-                <div>Gewählter Betrag</div>
-                <strong id="chosen-amount">CHF 25</strong>
-                <div aria-live="polite" class="reward-note" id="reward-note">
-                  Ab CHF 1: Auf Wunsch erhältst du Projekt-Updates.
-                </div>
-              </div>
-              <div class="field">
-                <label>Zahlungsmethode (für Live-Version vorgesehen)</label>
-                <div class="payment-method">
-                  📱 TWINT <span class="demo-pill">RaiseNow noch nicht verbunden</span>
-                </div>
-              </div>
-              <button class="btn full" id="demo-donation">Demo-Spende simulieren →</button>
-              <p class="smallprint form-note">
-                Der Button löst ausdrücklich keine Zahlung aus. Er erhöht nur den lokalen
-                Demo-Zähler für diese Vorschau.
-              </p>
-              <div class="result" id="donation-result" role="status">
-                <h3>Danke fürs Mitmachen! 💚</h3>
-                <p>
-                  Die Testspende wurde nur in deinem Browser simuliert. Es ist kein Geld geflossen.
-                </p>
-                <button class="btn small light" data-share="spenden">Projekt teilen ↗</button>
-              </div>
+              <p class="muted">Du kannst mit TWINT spenden. Wähle CHF 35, CHF 80, CHF 100 oder einen eigenen Betrag direkt im sicheren Spendenformular von RaiseNow.</p>
+              <a class="btn full" href="https://donate.raisenow.io/nsvqs" target="_blank" rel="noopener noreferrer">Jetzt mit TWINT spenden ↗</a>
+              <p class="smallprint form-note">Das Spendenformular öffnet sich bei RaiseNow. Dort gibst du auch deine Kontaktdaten an und kannst freiwillig Projekt-Updates abonnieren.</p>
             </div>
           </div>
         </div>
@@ -102,16 +58,11 @@
             </div>
             <div class="donation-use-layout">
               <div>
-                <div class="progress-wrap donation-progress" aria-label="Spendenziel CHF 5’800; aktueller Spendenstand noch nicht veröffentlicht">
+                <div class="progress-wrap donation-progress">
                   <div class="progress-head">
-                    <div>
-                      <strong class="donation-progress-current">CHF –</strong>
-                      <div class="muted">Aktueller Spendenstand folgt</div>
-                    </div>
-                    <span>Ziel: CHF 5’800</span>
+                    <div><strong>Spendenziel: CHF 5’800</strong></div>
                   </div>
-                  <div class="progress"><span class="donation-unverified-progress"></span></div>
-                  <p class="smallprint">Sobald die Spendensammlung live ist, zeigen wir hier die bestätigten Einnahmen. Die Demo erfasst keine echten Spenden.</p>
+                  <p class="smallprint">Den aktuellen Spendenstand siehst du im <a href="https://donate.raisenow.io/nsvqs" target="_blank" rel="noopener noreferrer">RaiseNow-Spendenformular</a>.</p>
                 </div>
                 <h3 class="donation-details-title">Wofür setzen wir deine Spende ein?</h3>
                 <p>Mit unserem Spendenziel von CHF 5’800 finanzieren wir die Bearbeitung der bereits vorhandenen Baumstämme durch den Forstdienst, Material, Projektkosten und die Bekanntmachung des Projekts. So können die ersten Kugelrinnen am Walcheweiher entstehen. Falls mehr Spenden zusammenkommen, können weitere geeignete Spielelemente geprüft werden.</p>
@@ -154,8 +105,7 @@
                 <span class="num">Ab CHF 100</span>
                 <h3>Eine Holzkugel für dich</h3>
                 <p>
-                  Zusätzlich zur Einladung schicken wir dir eine Holzkugel nach Hause. Geplant ist
-                  eine erste Serie von 50 Stück.
+                  Zusätzlich zur Einladung ist eine Holzkugel für dich geplant. Du kannst sie am Eröffnungsapéro abholen. Geplant ist eine erste Serie von 50 Stück.
                 </p>
               </article>
             </div>
@@ -183,7 +133,7 @@
               <details><summary>Wofür wird das Geld eingesetzt?</summary><p>Vor allem für die ersten Kugelrinnen in vorhandenen Baumstämmen sowie erforderliches Material und weitere Projektkosten. Das geplante Budget kannst du auf der <a href="transparenz.html">Transparenzseite</a> nachlesen.</p></details>
               <details><summary>Was passiert, falls das Projekt nicht umgesetzt werden kann?</summary><p>Zuerst prüfen wir eine kleinere, sinnvolle Umsetzung. Ist auch das nicht möglich, sollen die zweckgebundenen Spenden zurückerstattet werden.</p></details>
               <details><summary>Wer kontrolliert die Spenden?</summary><p>Wir dokumentieren Einnahmen und Ausgaben. Steven Büchi von der <a href="https://prtag.ch/" target="_blank" rel="noopener noreferrer">PRT Revisions &amp; Treuhand AG</a> hat zugesagt, die Projektabrechnung nach Abschluss kostenlos und unabhängig zu prüfen. Der Abschlussbericht geht per E-Mail an Spender:innen, deren Adresse uns vorliegt.</p></details>
-              <details><summary>Kann ich bereits mit TWINT spenden?</summary><p>Noch nicht. Aktuell ist das Spendenformular eine Demo und löst keine Zahlung aus. Eine sichere Zahlungslösung mit TWINT ist für den Start geplant.</p></details>
+              <details><summary>Kann ich mit TWINT spenden?</summary><p>Ja. Über den Button oben gelangst du zum sicheren TWINT-Spendenformular von RaiseNow. Dort kannst du den Betrag auswählen und die Zahlung bestätigen.</p></details>
               <details><summary>Ist meine Spende steuerlich abzugsfähig?</summary><p>Eine steuerliche Abzugsfähigkeit können wir derzeit nicht zusichern.</p></details>
             </div>
           </div>
