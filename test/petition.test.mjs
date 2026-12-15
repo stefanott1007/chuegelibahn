@@ -7,7 +7,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { consents, jobs, signatures } from "../db/schema.ts";
 import { checkBrevo } from "../netlify/petition/brevo-check.mjs";
-import { confirmationMessage, deliverDueJobs, getBrevoConfig } from "../netlify/petition/brevo.mjs";
+import { confirmationMessage, deliverDueJobs, getBrevoConfig, petitionContactAttributes } from "../netlify/petition/brevo.mjs";
 import { createPetitionHandler } from "../netlify/petition/http.mjs";
 import { CONSENT_VERSION, CONSENT_WORDING } from "../netlify/petition/store.mjs";
 import { config as serverConfig } from "../netlify/server/index.ts";
@@ -143,7 +143,7 @@ test("production confirms once, adds every signer to the petition list and adds 
   const tasks = [];
   const context = { deploy: production, ip: "192.0.2.4", waitUntil: (task) => tasks.push(task) };
   assert.equal((await handler(post({ email: "one@example.org" }), context)).status, 200);
-  assert.equal((await handler(post({ first: "Zoë & Léa", email: "two@example.org", newsletter: "yes" }), context)).status, 200);
+  assert.equal((await handler(post({ first: "Zoë & Léa", email: "two@example.org", newsletter: "yes", phone: "+41 79 123 45 67", age_group: "30-44" }), context)).status, 200);
   assert.equal((await handler(post({ first: "Beat", email: "ONE@example.org", newsletter: "yes" }), context)).status, 200);
   await Promise.all(tasks);
   await deliverDueJobs(db, getBrevoConfig(liveEnv), fetcher);
@@ -190,10 +190,11 @@ test("production confirms once, adds every signer to the petition list and adds 
   assert.deepEqual(calls.filter(([path]) => path === "/v3/contacts").map(([, body]) => body).sort((left, right) => (
     left.listIds[0] - right.listIds[0] || left.email.localeCompare(right.email)
   )), [
-    { email: "one@example.org", listIds: [5], updateEnabled: true },
-    { email: "two@example.org", listIds: [5], updateEnabled: true },
+    { email: "one@example.org", listIds: [5], updateEnabled: true, attributes: { VORNAME: "Anna", NACHNAME: "Müller" } },
+    { email: "two@example.org", listIds: [5], updateEnabled: true, attributes: { VORNAME: "Zoë & Léa", NACHNAME: "Müller", TELEFONNUMMER: "+41791234567", ALTERSGRUPPE: "30–44" } },
     { email: "two@example.org", listIds: [6], updateEnabled: true },
   ]);
+  assert.deepEqual(petitionContactAttributes({ firstName: "Stefan", lastName: "Ott", phone: null, ageGroup: null }), { VORNAME: "Stefan", NACHNAME: "Ott" });
   const membershipIndex = (list) => calls.findIndex(([path, body]) => path === "/v3/contacts" && body.email === "two@example.org" && body.listIds[0] === list);
   assert.ok(membershipIndex(5) < membershipIndex(6));
   assert.ok((await db.select().from(jobs)).every((job) => job.state === "accepted"));
