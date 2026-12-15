@@ -3,11 +3,11 @@ import { and, count, eq, exists, inArray, lt, lte, ne, or, sql } from "drizzle-o
 import { alias } from "drizzle-orm/pg-core";
 import { consents, jobs, rateBuckets, signatures, whatsappConsents } from "../../db/schema.ts";
 
-export const CONSENT_VERSION = "2026-12-15.2";
-export const CONSENT_WORDING = "Ja, ich möchte per E-Mail erfahren, wie es mit der Petition weitergeht, und ab und zu Tipps fürs Spielen draussen erhalten.";
+export const CONSENT_VERSION = "2026-12-15.3";
+export const CONSENT_WORDING = "Ja, ich möchte E-Mail-Updates zur Petition und ab und zu Tipps fürs Spielen draussen erhalten. Wenn ich meine Handynummer angebe, darf mich Waldspiel Winti einmalig per WhatsApp kontaktieren, um Danke zu sagen und mir den Petitionslink zum Teilen zu schicken.";
 
-export const WHATSAPP_CONSENT_VERSION = "2026-12-15.1";
-export const WHATSAPP_CONSENT_WORDING = "Ja, ihr dürft mir einmalig per WhatsApp für meine Unterschrift danken und einen Link zum Weiterleiten schicken.";
+export const WHATSAPP_CONSENT_VERSION = "2026-12-15.2";
+export const WHATSAPP_CONSENT_WORDING = CONSENT_WORDING;
 
 export async function countSignatures(db, isTest) {
   const [row] = await db.select({ count: count() }).from(signatures).where(eq(signatures.isTest, isTest));
