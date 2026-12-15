@@ -62,6 +62,22 @@ export function confirmationMessage(email, id, { firstName, optIn = false, sandb
   };
 }
 
+const ageGroupLabels = {
+  under18: "Unter 18",
+  "18-29": "18–29",
+  "30-44": "30–44",
+  "45-59": "45–59",
+  "60plus": "60 oder älter",
+};
+
+export function petitionContactAttributes({ firstName, lastName, phone, ageGroup }) {
+  const attributes = { VORNAME: firstName, NACHNAME: lastName };
+  // Do not erase existing contact details with empty, optional petition fields.
+  if (phone) attributes.TELEFONNUMMER = phone;
+  if (ageGroup && ageGroupLabels[ageGroup]) attributes.ALTERSGRUPPE = ageGroupLabels[ageGroup];
+  return attributes;
+}
+
 const retryWindow = 20 * 60_000;
 
 async function deliver(db, job, config, fetcher) {
@@ -77,7 +93,10 @@ async function deliver(db, job, config, fetcher) {
     const confirmation = job.kind === "confirmation";
     const listId = job.kind === "newsletter" ? config.newsletterListId : config.petitionListId;
     const response = await brevoRequest(config.apiKey, confirmation ? "/smtp/email" : "/contacts",
-      confirmation ? confirmationMessage(email, job.id, { firstName, optIn }) : { email, listIds: [listId], updateEnabled: true }, fetcher);
+      confirmation ? confirmationMessage(email, job.id, { firstName, optIn }) : {
+        email, listIds: [listId], updateEnabled: true,
+        ...(job.kind === "petition" ? { attributes: petitionContactAttributes(recipient) } : {}),
+      }, fetcher);
     if (response.ok) {
       result = { state: "accepted", result: null };
     } else {
