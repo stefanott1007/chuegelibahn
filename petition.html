@@ -41,7 +41,7 @@
             <div class="form-card">
               <h3 class="form-title">Jetzt Petition unterschreiben</h3>
               <form id="petition-form" action="/api/petition" method="post" aria-describedby="petition-note">
-                <input type="hidden" name="consent_version" value="2026-12-15.1" />
+                <input type="hidden" name="consent_version" value="2026-12-15.2" />
                 <div hidden aria-hidden="true">
                   <label for="petition-website">Website (bitte leer lassen)</label>
                   <input id="petition-website" name="website" type="text" tabindex="-1" autocomplete="off" />
@@ -73,9 +73,17 @@
                   ><input autocomplete="email" id="email" name="email" maxlength="254" required="" type="email" />
                 </div>
                 <div class="field">
-                  <label for="age-group">Wie viele Sommer hast du schon erlebt? (freiwillig)</label>
+                  <label for="petition-phone">Handynummer (optional)</label>
+                  <input id="petition-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="32" placeholder="+41 79 123 45 67" />
+                </div>
+                <div class="checkline">
+                  <input id="petition-whatsapp" name="whatsapp" value="yes" type="checkbox" />
+                  <label for="petition-whatsapp">Ja, ihr dürft mir einmalig per WhatsApp für meine Unterschrift danken und einen Link zum Weiterleiten schicken.</label>
+                </div>
+                <div class="field">
+                  <label for="age-group">Wie viele Sommer hast du schon erlebt?</label>
                   <select id="age-group" name="age_group">
-                    <option value="">Lieber nicht sagen</option>
+                    <option value="">Alter auswählen</option>
                     <option value="under18">Unter 18</option>
                     <option value="18-29">18–29</option>
                     <option value="30-44">30–44</option>
@@ -85,7 +93,7 @@
                 </div>
                 <div class="checkline">
                   <input id="consent" name="newsletter" value="yes" type="checkbox" /><label for="consent"
-                    >Ja, ich möchte per E-Mail erfahren, wie es mit der Petition weitergeht, und ab und zu Tipps fürs Spielen draussen erhalten. (Freiwillig)</label
+                    >Ja, ich möchte per E-Mail erfahren, wie es mit der Petition weitergeht, und ab und zu Tipps fürs Spielen draussen erhalten.</label
                   >
                 </div>
                 <div id="petition-pilot" hidden>
