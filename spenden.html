@@ -41,9 +41,16 @@
             </div>
             <div class="form-card">
               <h3 class="form-title">Deine Unterstützung</h3>
-              <p class="muted">Du kannst mit TWINT spenden. Wähle CHF 35, CHF 80, CHF 100 oder einen eigenen Betrag direkt im sicheren Spendenformular von RaiseNow.</p>
-              <a class="btn full" href="https://donate.raisenow.io/nsvqs" target="_blank" rel="noopener noreferrer">Jetzt mit TWINT spenden ↗</a>
-              <p class="smallprint form-note">Das Spendenformular öffnet sich bei RaiseNow. Dort gibst du auch deine Kontaktdaten an und kannst freiwillig Projekt-Updates abonnieren.</p>
+              <p class="muted">Wähle deinen Betrag und spende direkt hier mit TWINT. Im Formular siehst du auch, wie weit wir unserem Ziel schon nähergekommen sind.</p>
+              <div id="rnw-solution-embed-nsvqs" style="width: 100%; margin: 0 auto; max-width: 580px;"></div>
+              <script type="module">
+                import {SolutionEmbed} from "https://cdn.jsdelivr.net/npm/@raisenow/solution-embed@1/dist/index.js"
+                SolutionEmbed.render("#rnw-solution-embed-nsvqs", {
+                  "url": "https://donate.raisenow.io/nsvqs?lng=de",
+                  "info": false,
+                })
+              </script>
+              <p class="smallprint form-note">Falls das Formular bei dir nicht angezeigt wird: <a href="https://donate.raisenow.io/nsvqs?lng=de" target="_blank" rel="noopener noreferrer">Hier direkt mit TWINT spenden</a>.</p>
             </div>
           </div>
         </div>
@@ -62,7 +69,7 @@
                   <div class="progress-head">
                     <div><strong>Spendenziel: CHF 5’800</strong></div>
                   </div>
-                  <p class="smallprint">Den aktuellen Spendenstand siehst du im <a href="https://donate.raisenow.io/nsvqs" target="_blank" rel="noopener noreferrer">RaiseNow-Spendenformular</a>.</p>
+                  <p class="smallprint">Der aktuelle Spendenstand wird direkt im TWINT-Spendenformular oben auf dieser Seite angezeigt.</p>
                 </div>
                 <h3 class="donation-details-title">Wofür setzen wir deine Spende ein?</h3>
                 <p>Mit unserem Spendenziel von CHF 5’800 finanzieren wir die Bearbeitung der bereits vorhandenen Baumstämme durch den Forstdienst, Material, Projektkosten und die Bekanntmachung des Projekts. So können die ersten Kugelrinnen am Walcheweiher entstehen. Falls mehr Spenden zusammenkommen, können weitere geeignete Spielelemente geprüft werden.</p>
@@ -133,7 +140,7 @@
               <details><summary>Wofür wird das Geld eingesetzt?</summary><p>Vor allem für die ersten Kugelrinnen in vorhandenen Baumstämmen sowie erforderliches Material und weitere Projektkosten. Das geplante Budget kannst du auf der <a href="transparenz.html">Transparenzseite</a> nachlesen.</p></details>
               <details><summary>Was passiert, falls das Projekt nicht umgesetzt werden kann?</summary><p>Zuerst prüfen wir eine kleinere, sinnvolle Umsetzung. Ist auch das nicht möglich, sollen die zweckgebundenen Spenden zurückerstattet werden.</p></details>
               <details><summary>Wer kontrolliert die Spenden?</summary><p>Wir dokumentieren Einnahmen und Ausgaben. Steven Büchi von der <a href="https://prtag.ch/" target="_blank" rel="noopener noreferrer">PRT Revisions &amp; Treuhand AG</a> hat zugesagt, die Projektabrechnung nach Abschluss kostenlos und unabhängig zu prüfen. Der Abschlussbericht geht per E-Mail an Spender:innen, deren Adresse uns vorliegt.</p></details>
-              <details><summary>Kann ich mit TWINT spenden?</summary><p>Ja. Über den Button oben gelangst du zum sicheren TWINT-Spendenformular von RaiseNow. Dort kannst du den Betrag auswählen und die Zahlung bestätigen.</p></details>
+              <details><summary>Kann ich mit TWINT spenden?</summary><p>Ja. Das sichere TWINT-Spendenformular von RaiseNow ist direkt oben auf dieser Seite eingebettet. Dort kannst du den Betrag auswählen und die Zahlung bestätigen.</p></details>
               <details><summary>Ist meine Spende steuerlich abzugsfähig?</summary><p>Eine steuerliche Abzugsfähigkeit können wir derzeit nicht zusichern.</p></details>
             </div>
           </div>
