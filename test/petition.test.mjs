@@ -18,7 +18,7 @@ const liveEnv = { PETITION_LIVE_ENABLED: "true", BREVO_API_KEY: "test-only-place
 const production = { context: "production", published: true };
 
 // The stored opt-in evidence must match the current petition checkbox exactly.
-assert.equal(CONSENT_WORDING, "Ja, ich möchte per E-Mail erfahren, wie es mit der Petition weitergeht, und ab und zu Tipps fürs Spielen draussen erhalten.");
+assert.equal(CONSENT_WORDING, "Ja, ich möchte E-Mail-Updates zur Petition und ab und zu Tipps fürs Spielen draussen erhalten. Wenn ich meine Handynummer angebe, darf mich Waldspiel Winti einmalig per WhatsApp kontaktieren, um Danke zu sagen und mir den Petitionslink zum Teilen zu schicken.");
 const preview = { context: "deploy-preview", published: false };
 const data = { first: "Anna", last: "Müller", email: "anna@example.test", consent_version: CONSENT_VERSION, website: "" };
 
@@ -217,19 +217,20 @@ test("WhatsApp consent saves a phone number only after separate opt-in", async (
   const db = await database(t);
   const handler = createPetitionHandler(() => db, liveEnv, t.mock.fn(() => new Response(null, { status: 201 })));
   const context = { deploy: preview, ip: "192.0.2.15", waitUntil: () => {} };
-  assert.equal((await handler(post({ email: "yes@example.test", whatsapp: "yes", phone: "079 123 45 67" }), context)).status, 200);
+  assert.equal((await handler(post({ email: "yes@example.test", newsletter: "yes", phone: "079 123 45 67" }), context)).status, 200);
   assert.equal((await handler(post({ email: "no@example.test", phone: "+41 79 123 45 67" }), context)).status, 200);
-  assert.equal((await handler(post({ email: "bad@example.test", whatsapp: "yes", phone: "" }), context)).status, 400);
-  assert.equal((await handler(post({ email: "bad2@example.test", whatsapp: "yes", phone: "invalid" }), context)).status, 400);
+  assert.equal((await handler(post({ email: "bad@example.test", newsletter: "yes", phone: "invalid" }), context)).status, 400);
+  assert.equal((await handler(post({ email: "bad2@example.test", whatsapp: "yes", phone: "079 123 45 67" }), context)).status, 400);
+  assert.equal((await handler(post({ email: "minor@example.test", newsletter: "yes", age_group: "under18", phone: "079 123 45 67" }), context)).status, 200);
   const signed = await db.select().from(signatures);
   const consent = await db.select().from(whatsappConsents);
-  assert.equal(signed.length, 2);
+  assert.equal(signed.length, 3);
   assert.equal(consent.length, 1);
   assert.equal(consent[0].signatureId, signed.find(({ email }) => email === "yes@example.test").id);
   assert.equal(consent[0].phone, "+41791234567");
   assert.equal(consent[0].wording, WHATSAPP_CONSENT_WORDING);
   assert.equal(consent[0].version, WHATSAPP_CONSENT_VERSION);
-  assert.equal((await db.select().from(consents)).length, 0);
+  assert.equal((await db.select().from(consents)).length, 1);
 });
 
 test("a newsletter job without stored consent never calls the newsletter API", async (t) => {
