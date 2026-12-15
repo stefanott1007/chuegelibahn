@@ -5,11 +5,11 @@ import { test } from "node:test";
 import { PGlite } from "@electric-sql/pglite";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
-import { consents, jobs, signatures } from "../db/schema.ts";
+import { consents, jobs, signatures, whatsappConsents } from "../db/schema.ts";
 import { checkBrevo } from "../netlify/petition/brevo-check.mjs";
 import { confirmationMessage, deliverDueJobs, getBrevoConfig } from "../netlify/petition/brevo.mjs";
 import { createPetitionHandler } from "../netlify/petition/http.mjs";
-import { CONSENT_VERSION, CONSENT_WORDING } from "../netlify/petition/store.mjs";
+import { CONSENT_VERSION, CONSENT_WORDING, WHATSAPP_CONSENT_VERSION, WHATSAPP_CONSENT_WORDING } from "../netlify/petition/store.mjs";
 import { config as serverConfig } from "../netlify/server/index.ts";
 
 const origin = "https://waldspielwinti.example.test";
@@ -18,7 +18,7 @@ const liveEnv = { PETITION_LIVE_ENABLED: "true", BREVO_API_KEY: "test-only-place
 const production = { context: "production", published: true };
 
 // The stored opt-in evidence must match the current petition checkbox exactly.
-assert.equal(CONSENT_WORDING, "Ja, ich möchte per E-Mail erfahren, wie es mit der Petition weitergeht, und ab und zu Tipps fürs Spielen draussen erhalten. (Freiwillig)");
+assert.equal(CONSENT_WORDING, "Ja, ich möchte per E-Mail erfahren, wie es mit der Petition weitergeht, und ab und zu Tipps fürs Spielen draussen erhalten.");
 const preview = { context: "deploy-preview", published: false };
 const data = { first: "Anna", last: "Müller", email: "anna@example.test", consent_version: CONSENT_VERSION, website: "" };
 
@@ -210,6 +210,25 @@ test("optional age group is validated and stored independently of newsletter con
   const rows = await db.select().from(signatures);
   assert.equal(rows.find((row) => row.email === "young@example.test").ageGroup, "18-29");
   assert.equal(rows.find((row) => row.email === "older@example.test").ageGroup, null);
+  assert.equal((await db.select().from(consents)).length, 0);
+});
+
+test("WhatsApp consent saves a phone number only after separate opt-in", async (t) => {
+  const db = await database(t);
+  const handler = createPetitionHandler(() => db, liveEnv, t.mock.fn(() => new Response(null, { status: 201 })));
+  const context = { deploy: preview, ip: "192.0.2.15", waitUntil: () => {} };
+  assert.equal((await handler(post({ email: "yes@example.test", whatsapp: "yes", phone: "079 123 45 67" }), context)).status, 200);
+  assert.equal((await handler(post({ email: "no@example.test", phone: "+41 79 123 45 67" }), context)).status, 200);
+  assert.equal((await handler(post({ email: "bad@example.test", whatsapp: "yes", phone: "" }), context)).status, 400);
+  assert.equal((await handler(post({ email: "bad2@example.test", whatsapp: "yes", phone: "invalid" }), context)).status, 400);
+  const signed = await db.select().from(signatures);
+  const consent = await db.select().from(whatsappConsents);
+  assert.equal(signed.length, 2);
+  assert.equal(consent.length, 1);
+  assert.equal(consent[0].signatureId, signed.find(({ email }) => email === "yes@example.test").id);
+  assert.equal(consent[0].phone, "+41791234567");
+  assert.equal(consent[0].wording, WHATSAPP_CONSENT_WORDING);
+  assert.equal(consent[0].version, WHATSAPP_CONSENT_VERSION);
   assert.equal((await db.select().from(consents)).length, 0);
 });
 
