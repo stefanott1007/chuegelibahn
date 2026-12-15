@@ -198,7 +198,9 @@ test("production confirms once, adds every signer to the petition list and adds 
   const membershipIndex = (list) => calls.findIndex(([path, body]) => path === "/v3/contacts" && body.email === "two@example.org" && body.listIds[0] === list);
   assert.ok(membershipIndex(5) < membershipIndex(6));
   assert.ok((await db.select().from(jobs)).every((job) => job.state === "accepted"));
-  assert.deepEqual(await (await handler(new Request(endpoint), context)).json(), { count: 2, mode: "live" });
+  const counterResponse = await handler(new Request(endpoint), context);
+  assert.deepEqual(await counterResponse.json(), { count: 2, mode: "live" });
+  assert.equal(counterResponse.headers.get("Netlify-CDN-Cache-Control"), "public, max-age=600, stale-while-revalidate=60");
 });
 
 test("optional age group is validated and stored independently of newsletter consent", async (t) => {
@@ -368,7 +370,7 @@ test("Brevo failures remain reviewable without losing a signature or its consent
   assert.deepEqual([confirmation.state, confirmation.result, confirmation.attempts], ["queued", "brevo_http_503", 1]);
   assert.deepEqual([newsletter.state, newsletter.attempts], ["queued", 0]);
 
-  await db.update(jobs).set({ firstAttemptAt: new Date(Date.now() - 31 * 60_000), nextAttemptAt: new Date() })
+  await db.update(jobs).set({ firstAttemptAt: new Date(Date.now() - 181 * 60_000), nextAttemptAt: new Date() })
     .where(eq(jobs.id, confirmation.id));
   await deliverDueJobs(db, getBrevoConfig(liveEnv), fetcher);
   assert.equal((await handler(post({ email: "REVIEW@example.org" }), context)).status, 200);
