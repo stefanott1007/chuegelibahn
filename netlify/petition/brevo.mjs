@@ -2,6 +2,7 @@ import { claimJobs, deliveryRecipient, finishJob } from "./store.mjs";
 
 export const SENDER = { name: "Stefan – Waldspiel Winti", email: "stefan@waldspielwinti.ch" };
 const newsletterUrl = "https://waldspielwinti.ch/newsletter.html";
+const unsubscribeEmail = "stefan@waldspielwinti.ch";
 
 function readListId(value) {
   const id = Number(value);
@@ -38,7 +39,11 @@ function escapeHtml(text) {
 export function confirmationMessage(email, id, { firstName, optIn = false, sandbox = false }) {
   const headers = { idempotencyKey: id };
   if (sandbox) headers["X-Sib-Sandbox"] = "drop";
-  const greeting = `Hoi ${firstName}`;
+  const displayName = firstName ? firstName[0].toLocaleUpperCase("de-CH") + firstName.slice(1) : firstName;
+  const greeting = `Hoi ${displayName}`;
+  const unsubscribeSubject = "Abmeldung Waldspiel Winti Updates";
+  const unsubscribeUrl = `mailto:${unsubscribeEmail}?subject=${encodeURIComponent(unsubscribeSubject)}`;
+  const unsubscribeText = `Keine Updates mehr? Schreib uns an ${unsubscribeEmail} mit dem Betreff «${unsubscribeSubject}».`;
   const thanks = "Merci vielmal für deine Unterschrift. Schön, dass du dich für mehr naturnahe Spielmöglichkeiten in Winterthur einsetzt.";
   const next = "Wie geht's jetzt weiter?";
   const goal = "Wir sammeln weiter Unterschriften. Unser Ziel sind 20’000 Stimmen. Damit möchten wir dem Stadtrat zeigen, dass sich viele Menschen mehr Platz zum Spielen und Entdecken draussen wünschen.";
@@ -50,8 +55,8 @@ export function confirmationMessage(email, id, { firstName, optIn = false, sandb
   return {
     sender: SENDER,
     subject: "Merci für deine Unterschrift",
-    textContent: [greeting, thanks, next, goal, handover, updates, ...(optIn ? [] : [`${cta}: ${newsletterUrl}`]), "Liebe Grüsse\nStefan"].join("\n\n"),
-    htmlContent: `<p>${escapeHtml(greeting)}</p><p>${thanks}</p><p><strong>${next}</strong></p><p>${goal}</p><p>${handover}</p><p>${updates}</p>${optIn ? "" : `<p><a href="${newsletterUrl}">${cta}</a></p>`}<p>Liebe Grüsse<br>Stefan</p>`,
+    textContent: [greeting, thanks, next, goal, handover, updates, ...(optIn ? [unsubscribeText] : [`${cta}: ${newsletterUrl}`]), "Liebe Grüsse\nStefan"].join("\n\n"),
+    htmlContent: `<p>${escapeHtml(greeting)}</p><p>${thanks}</p><p><strong>${next}</strong></p><p>${goal}</p><p>${handover}</p><p>${updates}</p>${optIn ? `<p>Keine Updates mehr? <a href="${unsubscribeUrl}">Hier abmelden (per E-Mail)</a>.</p>` : `<p><a href="${newsletterUrl}">${cta}</a></p>`}<p>Liebe Grüsse<br>Stefan</p>`,
     headers,
     ...(sandbox ? { to: [{ email }] } : { messageVersions: [{ to: [{ email }] }] }),
   };
