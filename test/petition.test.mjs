@@ -7,7 +7,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { consents, jobs, signatures } from "../db/schema.ts";
 import { checkBrevo } from "../netlify/petition/brevo-check.mjs";
-import { deliverDueJobs, getBrevoConfig } from "../netlify/petition/brevo.mjs";
+import { confirmationMessage, deliverDueJobs, getBrevoConfig } from "../netlify/petition/brevo.mjs";
 import { createPetitionHandler } from "../netlify/petition/http.mjs";
 import { CONSENT_VERSION, CONSENT_WORDING } from "../netlify/petition/store.mjs";
 import { config as serverConfig } from "../netlify/server/index.ts";
@@ -160,6 +160,7 @@ test("production confirms once, adds every signer to the petition list and adds 
   const noOptInCopy = "Das ist vorerst die letzte E-Mail, die du von uns erhältst. Möchtest du trotzdem erfahren, wie es mit der Petition weitergeht? Dann melde dich hier für unsere Neuigkeiten an.";
   const cta = "Ja, ich möchte auf dem Laufenden bleiben";
   const newsletterUrl = "https://waldspielwinti.ch/newsletter.html";
+  const unsubscribeText = "Keine Updates mehr? Schreib uns an stefan@waldspielwinti.ch mit dem Betreff «Abmeldung Waldspiel Winti Updates».";
   const signoff = "Liebe Grüsse\nStefan";
   for (const body of confirmations) {
     assert.deepEqual(body.sender, { name: "Stefan – Waldspiel Winti", email: "stefan@waldspielwinti.ch" });
@@ -169,7 +170,7 @@ test("production confirms once, adds every signer to the petition list and adds 
     assert.doesNotMatch(body.htmlContent, /<(?:img|svg|header)\b/i);
   }
   assert.equal(withoutOptIn.textContent, ["Hoi Anna", ...commonCopy, noOptInCopy, `${cta}: ${newsletterUrl}`, signoff].join("\n\n"));
-  assert.equal(withOptIn.textContent, ["Hoi Zoë & Léa", ...commonCopy, optedInCopy, signoff].join("\n\n"));
+  assert.equal(withOptIn.textContent, ["Hoi Zoë & Léa", ...commonCopy, optedInCopy, unsubscribeText, signoff].join("\n\n"));
   assert.ok(withoutOptIn.htmlContent.startsWith("<p>Hoi Anna</p>"));
   assert.ok(withOptIn.htmlContent.startsWith("<p>Hoi Zoë &amp; Léa</p>"));
   assert.ok(withoutOptIn.htmlContent.includes(noOptInCopy));
@@ -177,7 +178,11 @@ test("production confirms once, adds every signer to the petition list and adds 
   assert.ok(withoutOptIn.htmlContent.includes(`<a href="${newsletterUrl}">${cta}</a>`));
   assert.ok(withOptIn.htmlContent.includes(optedInCopy));
   assert.ok(!withOptIn.htmlContent.includes(noOptInCopy));
-  assert.doesNotMatch(withOptIn.htmlContent, /<a\b/i);
+  assert.match(withOptIn.htmlContent, /mailto:stefan@waldspielwinti\.ch\?subject=Abmeldung%20Waldspiel%20Winti%20Updates/);
+  assert.match(withOptIn.htmlContent, /Hier abmelden \(per E-Mail\)/);
+  assert.doesNotMatch(withoutOptIn.htmlContent, /mailto:/i);
+  const lowercase = confirmationMessage("test@example.org", "test-id", { firstName: "stefan", optIn: false });
+  assert.match(lowercase.textContent, /^Hoi Stefan\n/);
   assert.notEqual(confirmations[0].headers.idempotencyKey, confirmations[1].headers.idempotencyKey);
   assert.deepEqual(calls.filter(([path]) => path === "/v3/contacts").map(([, body]) => body).sort((left, right) => (
     left.listIds[0] - right.listIds[0] || left.email.localeCompare(right.email)
