@@ -3,8 +3,8 @@ import { and, count, eq, exists, inArray, lt, lte, ne, or, sql } from "drizzle-o
 import { alias } from "drizzle-orm/pg-core";
 import { consents, jobs, rateBuckets, signatures } from "../../db/schema.ts";
 
-export const CONSENT_VERSION = "2026-12-02.1";
-export const CONSENT_WORDING = "Ich möchte per E-Mail Neuigkeiten zur Petition und gelegentlich auch Tipps und Angebote rund um Natur, Spielen und Kinder erhalten, zum Beispiel vom WWF (freiwillig).";
+export const CONSENT_VERSION = "2026-12-15.1";
+export const CONSENT_WORDING = "Ja, ich möchte per E-Mail erfahren, wie es mit der Petition weitergeht, und ab und zu Tipps fürs Spielen draussen erhalten. (Freiwillig)";
 
 export async function countSignatures(db, isTest) {
   const [row] = await db.select({ count: count() }).from(signatures).where(eq(signatures.isTest, isTest));
