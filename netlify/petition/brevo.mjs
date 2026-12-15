@@ -78,7 +78,8 @@ export function petitionContactAttributes({ firstName, lastName, phone, ageGroup
   return attributes;
 }
 
-const retryWindow = 20 * 60_000;
+// First delivery is attempted immediately after signing; the hourly job handles failures.
+const retryWindow = 3 * 60 * 60_000;
 
 async function deliver(db, job, config, fetcher) {
   if (Date.now() - job.firstAttemptAt.getTime() >= retryWindow) {
