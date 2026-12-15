@@ -200,6 +200,19 @@ test("production confirms once, adds every signer to the petition list and adds 
   assert.deepEqual(await (await handler(new Request(endpoint), context)).json(), { count: 2, mode: "live" });
 });
 
+test("optional age group is validated and stored independently of newsletter consent", async (t) => {
+  const db = await database(t);
+  const handler = createPetitionHandler(() => db, liveEnv, t.mock.fn(() => new Response(null, { status: 201 })));
+  const context = { deploy: preview, ip: "192.0.2.11", waitUntil: () => {} };
+  assert.equal((await handler(post({ email: "young@example.test", age_group: "18-29" }), context)).status, 200);
+  assert.equal((await handler(post({ email: "older@example.test" }), context)).status, 200);
+  assert.equal((await handler(post({ email: "bad@example.test", age_group: "invalid" }), context)).status, 400);
+  const rows = await db.select().from(signatures);
+  assert.equal(rows.find((row) => row.email === "young@example.test").ageGroup, "18-29");
+  assert.equal(rows.find((row) => row.email === "older@example.test").ageGroup, null);
+  assert.equal((await db.select().from(consents)).length, 0);
+});
+
 test("a newsletter job without stored consent never calls the newsletter API", async (t) => {
   const db = await database(t);
   const [signature] = await db.insert(signatures).values({
