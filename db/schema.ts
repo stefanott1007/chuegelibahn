@@ -6,11 +6,13 @@ export const signatures = pgTable("petition_signatures", {
   firstName: text("first_name").notNull(),
   lastName: text("last_name").notNull(),
   email: text().notNull(),
+  ageGroup: text("age_group").$type<"under18" | "18-29" | "30-44" | "45-59" | "60plus">(),
   signedAt: timestamp("signed_at", { withTimezone: true }).defaultNow().notNull(),
   isTest: boolean("is_test").notNull(),
 }, (table) => [
   unique("petition_signature_email_per_mode").on(table.isTest, table.email),
   check("petition_signature_normalized_email", sql`${table.email} = lower(${table.email})`),
+  check("petition_signature_valid_age_group", sql`${table.ageGroup} is null or ${table.ageGroup} in ('under18', '18-29', '30-44', '45-59', '60plus')`),
 ]);
 
 export const consents = pgTable("petition_newsletter_consents", {
