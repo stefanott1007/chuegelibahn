@@ -61,7 +61,10 @@ export function createPetitionHandler(getDatabase, env = process.env, fetcher = 
     try {
       if (request.method === "GET") {
         const count = await countSignatures(getDatabase(), preview);
-        return Response.json({ count, mode }, { headers: noStore });
+        return Response.json({ count, mode }, { headers: {
+          ...noStore,
+          "Netlify-CDN-Cache-Control": "public, max-age=600, stale-while-revalidate=60",
+        } });
       }
       if (request.method !== "POST") return new Response(null, { status: 405, headers: { ...noStore, allow: "GET, POST" } });
       const closed = () => reply(request, 503, "Die Unterschriftensammlung ist noch nicht freigeschaltet.");
