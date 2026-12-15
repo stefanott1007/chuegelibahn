@@ -21,51 +21,6 @@
   if (redirectLegacyLink()) return;
   window.addEventListener("hashchange", redirectLegacyLink);
 
-  const storageKey = "kuegelibahn-winti-demo-v1";
-  const state = { total: 0, amount: 80 };
-
-  try {
-    const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
-    state.total = Math.max(0, Math.min(1000000, Number(saved.total) || 0));
-  } catch {
-    // The demo also works when browser storage is unavailable.
-  }
-
-  function save() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
-      localStorage.setItem(storageKey, JSON.stringify({ ...saved, total: state.total }));
-    } catch {
-      // Keep the current page usable without persistent storage.
-    }
-  }
-
-  function money(value) {
-    return "CHF " + Math.round(value).toLocaleString("de-CH");
-  }
-
-  function render() {
-    document.querySelectorAll("[data-donation-total]").forEach((element) => {
-      element.textContent = money(state.total);
-    });
-    document.querySelectorAll("[data-progress-bar]").forEach((element) => {
-      element.style.width = Math.min(100, (state.total / 5800) * 100) + "%";
-    });
-
-    const chosenAmount = document.getElementById("chosen-amount");
-    if (chosenAmount) chosenAmount.textContent = money(state.amount);
-
-    const rewardNote = document.getElementById("reward-note");
-    if (rewardNote) {
-      rewardNote.textContent =
-        state.amount >= 100
-          ? "Ab CHF 100: Einladung zum Eröffnungsapéro und eine speziell angefertigte Holzkugel per Post (geplant)."
-          : state.amount >= 80
-            ? "Ab CHF 80: Einladung zum geplanten Eröffnungsapéro."
-            : "Ab CHF 1: Auf Wunsch erhältst du regelmässig Neuigkeiten zum Projekt.";
-    }
-  }
-
   // This original browser-styled button keeps its native appearance.
   document.querySelector("[data-go]")?.addEventListener("click", (event) => {
     location.href = pages[event.currentTarget.dataset.go];
@@ -227,41 +182,6 @@
     });
   }
 
-  const customAmount = document.getElementById("custom-amount");
-  document.querySelectorAll("[data-amount]").forEach((button) => {
-    button.addEventListener("click", () => {
-      state.amount = Number(button.dataset.amount);
-      customAmount.value = "";
-      document.querySelectorAll("[data-amount]").forEach((option) => {
-        option.classList.toggle("selected", option === button);
-      });
-      render();
-    });
-  });
-
-  customAmount?.addEventListener("input", (event) => {
-    const amount = Number(event.target.value);
-    if (amount > 0 && amount <= 100000) {
-      state.amount = amount;
-      document.querySelectorAll("[data-amount]").forEach((button) => {
-        button.classList.remove("selected");
-      });
-      render();
-    }
-  });
-
-  document.getElementById("demo-donation")?.addEventListener("click", () => {
-    if (!Number.isFinite(state.amount) || state.amount < 1 || state.amount > 100000) {
-      notify("Bitte gültigen Betrag auswählen.");
-      return;
-    }
-    state.total += state.amount;
-    save();
-    render();
-    document.getElementById("donation-result").classList.add("visible");
-    notify("Nur simuliert: Es wurde kein Geld überwiesen.");
-  });
-
   function shareUrl(page) {
     return new URL(pages[page], location.href).href;
   }
@@ -299,5 +219,4 @@
     });
   });
 
-  render();
 })();
