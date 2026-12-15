@@ -7,6 +7,7 @@ export const signatures = pgTable("petition_signatures", {
   lastName: text("last_name").notNull(),
   email: text().notNull(),
   ageGroup: text("age_group").$type<"under18" | "18-29" | "30-44" | "45-59" | "60plus">(),
+  phone: text("phone"),
   signedAt: timestamp("signed_at", { withTimezone: true }).defaultNow().notNull(),
   isTest: boolean("is_test").notNull(),
 }, (table) => [
