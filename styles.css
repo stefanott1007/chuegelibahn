@@ -2463,3 +2463,31 @@ body {
   white-space: pre-line;
   line-height: 1.6;
 }
+
+/* A colourful but lightweight thank-you moment for the Chügelibahn. */
+.donation-personal-card { margin: 24px 0; padding: 22px; background: #fdf3ce; border: 2px solid #24573b; border-radius: 16px; box-shadow: 4px 5px 0 #b8dca0; }
+.donation-personal-card h4 { font-size: 1.5rem; line-height: 1.2; margin: 5px 0 10px; letter-spacing: -.04em; }
+.donation-personal-card p { font-size: .97rem; }
+.donation-personal-card .smallprint { font-size: .78rem; margin-bottom: 0; }
+.donation-personal-card textarea { width: 100%; min-height: 100px; padding: 13px 14px; font: inherit; color: var(--ink); background: white; border: 1.5px solid #90a38c; border-radius: 7px; resize: vertical; }
+.donation-personal-deco { color: #d04f4a; font-size: 1.4rem; letter-spacing: .1em; }
+textarea:focus-visible { outline: 3px solid #ff8b39; outline-offset: 3px; }
+.thanks-page { min-height: 78vh; padding: 65px 16px 70px; background: radial-gradient(circle at 8% 20%, #ffdeb5 0 10%, transparent 10.2%), radial-gradient(circle at 90% 65%, #d5ebaf 0 15%, transparent 15.2%), linear-gradient(130deg, #fff5d5, #eef8e2 55%, #ffe8e4); overflow: hidden; }
+.thanks-wrap { position: relative; max-width: 850px; }
+.thanks-confetti { position: absolute; inset: -25px -25px auto; display: flex; justify-content: space-between; align-items: center; pointer-events: none; color: #e35a51; font-size: clamp(20px, 5vw, 48px); }
+.thanks-confetti span:nth-child(2) { color: #e9ac3f; } .thanks-confetti span:nth-child(3) { color: #4a8f6a; } .thanks-confetti span:nth-child(4) { color: #de7a9d; }
+.thanks-card { position: relative; background: #fffefa; padding: clamp(28px, 6vw, 75px); border: 3px solid #24573b; border-radius: 26px; box-shadow: 11px 11px 0 #b0d496; text-align: center; }
+.thanks-card .tag { background: #dcebb0; }
+.thanks-card h1 { font-size: clamp(3rem, 8vw, 6.5rem); line-height: .95; margin: 24px 0; color: #24573b; overflow-wrap: anywhere; }
+.thanks-sun { font-size: 4rem; line-height: 1; color: #efa728; }
+.thanks-intro { max-width: 580px; margin: 0 auto 30px; font-size: clamp(1.1rem, 2vw, 1.4rem); }
+.thanks-note { margin: 34px auto; max-width: 610px; padding: 24px; background: #ffe4dd; border: 2px solid #db7773; border-radius: 16px; transform: rotate(-1deg); box-shadow: 4px 4px 0 #eeb3a4; }
+.thanks-note-label { font-size: .8rem; text-transform: uppercase; font-weight: 900; letter-spacing: .08em; color: #803f38; }
+.thanks-note blockquote { margin: 16px 0; font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 800; line-height: 1.27; overflow-wrap: anywhere; white-space: pre-wrap; }
+.thanks-signature { margin: 0; font-weight: 800; }
+.thanks-small { font-size: .9rem; color: #526451; margin: 22px auto; }
+.thanks-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.thanks-actions .btn:first-child { background: #d9e5b6; }
+.thanks-disclaimer { margin: 26px auto 0; text-align: center; color: #3e5745; font-size: .84rem; }
+@media (prefers-reduced-motion: reduce) { .thanks-card, .thanks-note { animation: none; } }
+@media (max-width: 600px) { .thanks-page { padding: 55px 15px 60px; } .thanks-card { padding: 32px 20px; box-shadow: 6px 6px 0 #b0d496; } .thanks-actions .btn { width: 100%; } .thanks-note { padding: 17px; } }
