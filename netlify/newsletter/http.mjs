@@ -3,7 +3,7 @@ import { CONSENT_VERSION, allowSubmission, claimSignup, finishSignup } from "./s
 
 const noStore = { "cache-control": "no-store", "x-content-type-options": "nosniff" };
 const maxBodyBytes = 4096;
-const keys = new Set(["first", "email", "consent", "consent_version", "website"]);
+const keys = new Set(["first", "email", "phone", "age_group", "consent", "consent_version", "website"]);
 const received = "Merci fürs Anmelden. Wenn deine Adresse für unsere Updates freigegeben ist, hörst du ab und zu von uns.";
 const simulated = "Merci fürs Testen. Deine Testanmeldung ist erfasst. Es werden keine Kontakte angelegt und keine E-Mails verschickt.";
 const unavailable = "Die Anmeldung ist gerade nicht erreichbar. Bitte versuche es später noch einmal.";
@@ -48,11 +48,16 @@ function validateFields(fields, preview) {
   if (fields.get("consent") !== "yes" || fields.get("consent_version") !== CONSENT_VERSION) return null;
   const firstName = (fields.get("first") ?? "").trim().normalize("NFC");
   const email = (fields.get("email") ?? "").trim().toLowerCase();
+  const ageGroup = fields.get("age_group") || null;
+  const phoneRaw = (fields.get("phone") ?? "").trim();
+  const phone = phoneRaw.replace(/[\s().-]/g, "").replace(/^0(?=\d)/, "+41");
+  const phoneValid = !phoneRaw || (phoneRaw.length <= 32 && /^\+[1-9]\d{7,14}$/.test(phone));
+  if (!phoneValid || ![null, "under18", "18-29", "30-44", "45-59", "60plus"].includes(ageGroup)) return null;
   if (firstName.length > 80 || !/\p{L}/u.test(firstName) || /[\p{Cc}<>]/u.test(firstName)) return null;
   if (email.length > 254 || email.indexOf("@") > 64 ||
     !/^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(email)) return null;
   if (preview ? !email.endsWith("@example.test") : /\.(test|example|invalid|localhost)$/.test(email)) return null;
-  return { firstName, email };
+  return { firstName, email, phone: phoneRaw ? phone : null, ageGroup };
 }
 
 export function createNewsletterHandler(getDatabase, env = process.env, fetcher = fetch) {
@@ -85,7 +90,7 @@ export function createNewsletterHandler(getDatabase, env = process.env, fetcher 
 
       let outcome;
       try {
-        outcome = await subscribeContact(env.BREVO_API_KEY, signup, fetcher);
+        outcome = await subscribeContact(env.BREVO_API_KEY, { ...signup, phone: input.phone, ageGroup: input.ageGroup }, fetcher);
       } catch {
         await finishSignup(db, signup, "pending");
         return reply(request, 503, unavailable);
