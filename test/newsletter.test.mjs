@@ -13,7 +13,7 @@ const endpoint = `${origin}/api/newsletter`;
 const preview = { deploy: { context: "deploy-preview" }, ip: "192.0.2.1" };
 const production = { ...preview, deploy: { context: "production", published: true } };
 const fixtureEnv = { NEWSLETTER_LIVE_ENABLED: "true", BREVO_API_KEY: "test-only-placeholder", BREVO_NEWSLETTER_LIST_ID: "6" };
-const fields = { first: "Léa", email: "lea@example.test", consent: "yes", consent_version: CONSENT_VERSION, website: "" };
+const fields = { first: "Léa", email: "lea@example.test", phone: "+41 79 123 45 67", age_group: "30-44", consent: "yes", consent_version: CONSENT_VERSION, website: "" };
 
 function submit(overrides = {}, headers = {}) {
   return new Request(endpoint, {
@@ -41,6 +41,9 @@ test("the newsletter consent is unchecked and matches the version and wording sa
   const checkbox = html.match(/<input id="newsletter-consent"[^>]+>/)?.[0];
   assert.match(checkbox, /type="checkbox" required/);
   assert.doesNotMatch(checkbox, /\bchecked\b/);
+  assert.match(html, /name="phone" type="tel"/);
+  assert.match(html, /name="age_group"/);
+  assert.match(html, /Wie viele Sommer hast du schon erlebt\?/);
   const message = confirmationMessage("lea@example.test", "fixture", { firstName: "Léa" });
   assert.match(message.htmlContent, /href="https:\/\/waldspielwinti\.ch\/newsletter\.html"/);
 });
@@ -69,7 +72,7 @@ test("preview stores one simulated consent under concurrent duplicate submission
 
 test("signup rejects missing consent, bad data and other origins; the honeypot stores nothing", async () => {
   const handler = createNewsletterHandler(() => assert.fail("Unexpected database access"), fixtureEnv);
-  for (const overrides of [{ consent: "" }, { consent_version: "stale" }, { first: "123" }, { email: "lea@example.org" }, { first: "a".repeat(5000) }]) {
+  for (const overrides of [{ consent: "" }, { consent_version: "stale" }, { first: "123" }, { email: "lea@example.org" }, { first: "a".repeat(5000) }, { age_group: "nope" }, { phone: "nonsense" }]) {
     assert.equal((await handler(submit(overrides), preview)).status, 400);
   }
   assert.equal((await handler(submit({}, { origin: "https://example.org" }), preview)).status, 403);
@@ -101,6 +104,7 @@ test("live signup creates a new contact once, adds an existing contact to list 6
   const contact = { emailBlacklisted: false, listIds: [5] };
   const fetcher = t.mock.fn(async (url, options) => {
     const { pathname } = new URL(url);
+    if (options.method === "PUT") return new Response(null, { status: 204 });
     if (options.method === "POST") return pathname === "/v3/contacts"
       ? new Response(null, { status: 201 })
       : Response.json({ contacts: { success: ["existing@example.org"], failure: [] } }, { status: 201 });
@@ -125,9 +129,12 @@ test("live signup creates a new contact once, adds an existing contact to list 6
   assert.equal(calls.filter(({ method }) => method === "GET").length, 5);
   const writes = calls.filter(({ method }) => method === "POST").map(({ path, body }) => [path, JSON.parse(body)]);
   assert.deepEqual(writes, [
-    ["/v3/contacts", { email: "new@example.org", attributes: { FIRSTNAME: "Léa" }, listIds: [6], updateEnabled: false }],
+    ["/v3/contacts", { email: "new@example.org", attributes: { VORNAME: "Léa", TELEFONNUMMER: "+41791234567", ALTERSGRUPPE: "30–44" }, listIds: [6], updateEnabled: false }],
     ["/v3/contacts/lists/6/contacts/add", { emails: ["existing@example.org"] }],
   ]);
+  const attributeUpdates = calls.filter(({ method }) => method === "PUT").map(({ body }) => JSON.parse(body));
+  assert.equal(attributeUpdates.length, 2);
+  assert.deepEqual(attributeUpdates[0], { attributes: { VORNAME: "Léa", TELEFONNUMMER: "+41791234567", ALTERSGRUPPE: "30–44" } });
   const rows = await db.select().from(newsletterSignups);
   assert.equal(rows.length, 5);
   assert.deepEqual(rows.filter(({ state }) => state === "suppressed").map(({ email }) => email).sort(),
@@ -139,7 +146,8 @@ test("a failed list update is not shown as success and a retry rechecks opt-out 
   let blocked = false;
   const fetcher = t.mock.fn(async (_url, options) => options.method === "GET"
     ? Response.json({ emailBlacklisted: blocked, listIds: [5] })
-    : Response.json({ contacts: { success: [], failure: ["lea@example.org"] } }, { status: 201 }));
+    : options.method === "PUT" ? new Response(null, { status: 204 })
+      : Response.json({ contacts: { success: [], failure: ["lea@example.org"] } }, { status: 201 }));
   const handler = createNewsletterHandler(() => db, fixtureEnv, fetcher);
   const initial = await handler(submit({ email: "lea@example.org" }), production);
   assert.equal(initial.status, 503);
@@ -149,7 +157,7 @@ test("a failed list update is not shown as success and a retry rechecks opt-out 
   assert.equal((await handler(submit({ email: "lea@example.org", first: "Luc" }), production)).status, 200);
   const [after] = await db.select().from(newsletterSignups);
   assert.deepEqual(after, { ...before, state: "suppressed", retryAfter: null });
-  assert.equal(fetcher.mock.callCount(), 3);
+  assert.equal(fetcher.mock.callCount(), 4);
 });
 
 test("simultaneous live submissions cannot create two calls to add the same email", async (t) => {
