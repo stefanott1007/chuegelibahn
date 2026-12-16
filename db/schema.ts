@@ -78,3 +78,11 @@ export const newsletterRateBuckets = pgTable("newsletter_rate_buckets", {
   fingerprint: text().notNull(),
   attempts: integer().default(1).notNull(),
 }, (table) => [primaryKey({ columns: [table.bucket, table.fingerprint] })]);
+
+export const donationWallMessages = pgTable("donation_wall_messages", {
+  id: uuid().defaultRandom().primaryKey(),
+  displayName: text("display_name"),
+  message: text().notNull(),
+  anonymous: boolean().default(false).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [index("donation_wall_messages_created").on(table.createdAt)]);
