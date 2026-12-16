@@ -48,6 +48,21 @@
                 <label for="newsletter-email">E-Mail-Adresse</label>
                 <input id="newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" required />
               </div>
+              <div class="field">
+                <label for="newsletter-phone">Telefonnummer (optional)</label>
+                <input id="newsletter-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="32" placeholder="+41 79 123 45 67" />
+              </div>
+              <div class="field">
+                <label for="newsletter-age-group">Wie viele Sommer hast du schon erlebt?</label>
+                <select id="newsletter-age-group" name="age_group">
+                  <option value="">Alter auswählen</option>
+                  <option value="under18">Unter 18</option>
+                  <option value="18-29">18–29</option>
+                  <option value="30-44">30–44</option>
+                  <option value="45-59">45–59</option>
+                  <option value="60plus">60 oder älter</option>
+                </select>
+              </div>
               <div class="checkline">
                 <input id="newsletter-consent" name="consent" value="yes" type="checkbox" required />
                 <label for="newsletter-consent">Ich möchte freiwillig E-Mail-Updates von Waldspiel Winti erhalten.</label>
