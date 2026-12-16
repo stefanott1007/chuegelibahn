@@ -182,6 +182,44 @@
     });
   }
 
+  // Optional dedication, kept only in this browser for the donor's own thank-you page.
+  const personalName = document.getElementById("donation-personal-name");
+  const personalMessage = document.getElementById("donation-personal-message");
+  const donationStorageKey = "waldspiel-donation-dedication-v1";
+  if (personalName && personalMessage) {
+    try {
+      const remembered = JSON.parse(sessionStorage.getItem(donationStorageKey) || "{}");
+      personalName.value = typeof remembered.name === "string" ? remembered.name.slice(0, 80) : "";
+      personalMessage.value = typeof remembered.message === "string" ? remembered.message.slice(0, 350) : "";
+    } catch { /* Storage can be unavailable in private browsing. */ }
+    function saveDedication() {
+      try {
+        sessionStorage.setItem(donationStorageKey, JSON.stringify({
+          name: personalName.value.trim().slice(0, 80),
+          message: personalMessage.value.trim().slice(0, 350),
+        }));
+      } catch { /* Continue without browser storage. */ }
+    }
+    personalName.addEventListener("input", saveDedication);
+    personalMessage.addEventListener("input", saveDedication);
+  }
+
+  const thanksHeading = document.getElementById("donation-thanks-heading");
+  if (thanksHeading) {
+    try {
+      const remembered = JSON.parse(sessionStorage.getItem(donationStorageKey) || "{}");
+      const name = typeof remembered.name === "string" ? remembered.name.trim().slice(0, 80) : "";
+      const message = typeof remembered.message === "string" ? remembered.message.trim().slice(0, 350) : "";
+      if (name) thanksHeading.textContent = "Merci vielmal, " + name + "!";
+      if (message) {
+        document.getElementById("donation-personal-note").hidden = false;
+        document.getElementById("donation-thanks-message").textContent = "«" + message + "»";
+        document.getElementById("donation-thanks-signature").textContent = name ? "– " + name : "";
+      }
+      sessionStorage.removeItem(donationStorageKey);
+    } catch { /* Show the general thank-you card. */ }
+  }
+
   function shareUrl(page) {
     return new URL(pages[page], location.href).href;
   }
