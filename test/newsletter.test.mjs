@@ -7,6 +7,7 @@ import { newsletterSignups, signatures } from "../db/schema.ts";
 import { createNewsletterHandler } from "../netlify/newsletter/http.mjs";
 import { CONSENT_VERSION, CONSENT_WORDING } from "../netlify/newsletter/store.mjs";
 import { confirmationMessage } from "../netlify/petition/brevo.mjs";
+import { createUnsubscribeHandler, unsubscribeLink, unsubscribeToken, verifyUnsubscribeToken } from "../netlify/newsletter/unsubscribe.mjs";
 
 const origin = "https://waldspielwinti.example.test";
 const endpoint = `${origin}/api/newsletter`;
@@ -183,4 +184,48 @@ test("simultaneous live submissions cannot create two calls to add the same emai
   assert.equal((await first).status, 200);
   assert.equal((await handler(submit({ email: "lea@example.org" }), production)).status, 200);
   assert.equal(fetcher.mock.callCount(), 2);
+});
+
+test("newsletter opt-out uses signed confirmation and removes only list 6", async (t) => {
+  const email = "lea@example.org";
+  const token = unsubscribeToken(email, fixtureEnv.BREVO_API_KEY);
+  assert.equal(verifyUnsubscribeToken(token, fixtureEnv.BREVO_API_KEY), email);
+  assert.equal(verifyUnsubscribeToken(token + "a", fixtureEnv.BREVO_API_KEY), null);
+  assert.match(unsubscribeLink(email, fixtureEnv.BREVO_API_KEY), /\/api\/unsubscribe\?token=/);
+  const message = confirmationMessage(email, "sample", {
+    firstName: "Léa", optIn: true, unsubscribeUrl: unsubscribeLink(email, fixtureEnv.BREVO_API_KEY),
+  });
+  assert.match(message.htmlContent, /Hier abmelden/);
+  assert.match(message.textContent, /\/api\/unsubscribe\?token=/);
+
+  const db = await database(t);
+  const fetcher = t.mock.fn(async (url, options) => {
+    const path = new URL(url).pathname;
+    if (options.method === "GET") return Response.json({ listIds: [5, 6] });
+    assert.equal(path, "/v3/contacts/lists/6/contacts/remove");
+    assert.deepEqual(JSON.parse(options.body), { emails: [email] });
+    return Response.json({ contacts: { success: [email], failure: [] } }, { status: 201 });
+  });
+  const handler = createUnsubscribeHandler(() => db, fixtureEnv, fetcher);
+  const url = `${origin}/api/unsubscribe?token=${token}`;
+  const get = await handler(new Request(url), production);
+  assert.equal(get.status, 200);
+  assert.match(await get.text(), /Vom Newsletter abmelden/);
+  assert.equal(fetcher.mock.callCount(), 0);
+  assert.equal((await handler(new Request(url, { method: "POST", headers: {
+    origin, "content-type": "application/x-www-form-urlencoded",
+  }, body: new URLSearchParams({ token }) }), production)).status, 200);
+  assert.equal(fetcher.mock.callCount(), 2);
+  assert.deepEqual(await db.select().from(signatures), []);
+});
+
+test("invalid unsubscribe links cannot change Brevo or database", async (t) => {
+  const db = await database(t);
+  const forbidden = t.mock.fn(() => { throw new Error("Unexpected Brevo call"); });
+  const handler = createUnsubscribeHandler(() => db, fixtureEnv, forbidden);
+  assert.equal((await handler(new Request(`${origin}/api/unsubscribe?token=bad`), production)).status, 400);
+  assert.equal((await handler(new Request(`${origin}/api/unsubscribe`, { method: "POST", headers: {
+    origin, "content-type": "application/x-www-form-urlencoded",
+  }, body: new URLSearchParams({ token: "bad" }) }), production)).status, 400);
+  assert.equal(forbidden.mock.callCount(), 0);
 });
