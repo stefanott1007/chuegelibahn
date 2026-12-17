@@ -2739,3 +2739,11 @@ body[data-page="pinnwand"] .wall-sentinel { height:1px;margin-top:20px; }
   body[data-page="pinnwand"] .wall-note:hover { translate:0; }
 }
 
+
+/* Separate anonymity choice from required publication consent on donation thanks page. */
+.wall-choice-group{border:0;margin:18px 0 0;padding:0;min-width:0}
+.wall-choice-group legend{font-weight:700;padding:0;margin-bottom:2px}
+.wall-choice-group .checkline{margin:8px 0 4px}
+.wall-choice-hint{margin:0 0 0 27px;opacity:.85;line-height:1.5}
+.wall-consent-group{border-top:1px solid rgba(0,0,0,.12);padding-top:14px}
+.wall-required{font-weight:400;opacity:.75}
