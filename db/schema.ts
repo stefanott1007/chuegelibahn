@@ -86,3 +86,13 @@ export const donationWallMessages = pgTable("donation_wall_messages", {
   anonymous: boolean().default(false).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, (table) => [index("donation_wall_messages_created").on(table.createdAt)]);
+
+export const petitionSurveyAnswers = pgTable("petition_survey_answers", {
+  signatureId: uuid("signature_id").primaryKey().references(() => signatures.id, { onDelete: "cascade" }),
+  wishes: text(),
+  childrenRelation: text("children_relation"),
+  interests: text(),
+  visitInterest: text("visit_interest"),
+  donationInterest: text("donation_interest"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
