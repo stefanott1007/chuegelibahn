@@ -1,5 +1,8 @@
 import { deliverDueJobs, getBrevoConfig, petitionMode } from "./brevo.mjs";
 import { deliverPilotJobs, getPilotConfig, pilotAuthorizes } from "./pilot.mjs";
+import { eq, and } from "drizzle-orm";
+import { signatures } from "../../db/schema.ts";
+import { surveyToken } from "./survey.mjs";
 import { CONSENT_VERSION, countSignatures, expireRateBuckets, limitSubmissions, recordSignature } from "./store.mjs";
 
 const maxBodyBytes = 4096;
@@ -105,9 +108,18 @@ export function createPetitionHandler(getDatabase, env = process.env, fetcher = 
       if (inserted && mode === "live") {
         context.waitUntil(deliverDueJobs(db, getBrevoConfig(env), fetcher).catch(() => console.error("Petition: Brevo queue temporarily unavailable")));
       }
-      return reply(request, 200, preview
+      const message = preview
         ? "Danke! Pro Testadresse zählt eine Unterschrift. In der Vorschau wird keine E-Mail versendet."
-        : "Danke für deine Unterstützung! Pro E-Mail-Adresse zählt eine Unterschrift. Bei der ersten Eintragung senden wir dir eine Bestätigung.");
+        : "Danke für deine Unterstützung! Pro E-Mail-Adresse zählt eine Unterschrift. Bei der ersten Eintragung senden wir dir eine Bestätigung.";
+      // Only an actually new signature receives a survey access token.
+      // The token cannot be used to read or change petition details.
+      if (inserted && env.BREVO_API_KEY && request.headers.get("accept")?.includes("application/json")) {
+        const [signed] = await db.select({ id: signatures.id }).from(signatures)
+          .where(and(eq(signatures.email, input.email), eq(signatures.isTest, preview)));
+        const token = signed && surveyToken(signed.id, env.BREVO_API_KEY);
+        if (token) return Response.json({ message, surveyToken: token }, { status: 200, headers: noStore });
+      }
+      return reply(request, 200, message);
     } catch {
       console.error("Petition: request could not be processed");
       return reply(request, 503, "Die Petition ist vorübergehend nicht erreichbar. Bitte versuche es später erneut.");
