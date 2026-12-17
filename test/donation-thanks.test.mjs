@@ -2,22 +2,21 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
 
-test("donation personalisation is optional and separate from payment details", async () => {
-  const donation = await readFile(new URL("../spenden.html", import.meta.url), "utf8");
-  assert.match(donation, /id="donation-personal-name"[^>]*maxlength="80"/);
-  assert.match(donation, /id="donation-personal-message"[^>]*maxlength="350"/);
-  assert.match(donation, /donate\.raisenow\.io\/nsvqs/);
-  assert.match(donation, /nur in diesem Browser gespeichert/);
-  assert.doesNotMatch(donation, /id="donation-personal-name"[^>]*\brequired\b/);
+test("personal message is requested after the payment, not before it", async () => {
+ const donation = await readFile(new URL("../spenden.html", import.meta.url), "utf8");
+ const entry = await readFile(new URL("../danke-spende.html", import.meta.url), "utf8");
+ assert.match(donation, /donate\.raisenow\.io\/nsvqs/);
+ assert.doesNotMatch(donation, /donation-personal-name/);
+ assert.match(entry, /Möchtest du noch eine Botschaft für die Pinnwand hinterlassen\?/);
+ assert.match(entry, /Meine Botschaft anonym veröffentlichen/);
+ assert.match(entry, /id="wall-form"/);
 });
 
-test("personal thank-you is not a false payment receipt and never publishes the message", async () => {
-  const thanks = await readFile(new URL("../danke-spende.html", import.meta.url), "utf8");
-  const script = await readFile(new URL("../script.js", import.meta.url), "utf8");
-  assert.match(thanks, /kein Zahlungsbeleg/);
-  assert.match(thanks, /id="donation-thanks-message"/);
-  assert.match(thanks, /name="robots" content="noindex, nofollow"/);
-  assert.match(script, /sessionStorage\.getItem\(donationStorageKey\)/);
-  assert.match(script, /sessionStorage\.removeItem\(donationStorageKey\)/);
-  assert.match(script, /donation-thanks-message"\)\.textContent/);
+test("public wall outputs user messages as text, not HTML", async () => {
+ const wall = await readFile(new URL("../pinnwand.html", import.meta.url), "utf8");
+ const script = await readFile(new URL("../script.js", import.meta.url), "utf8");
+ assert.match(wall, /Danke für deine Unterstützung!/);
+ assert.match(wall, /id="wall-messages"/);
+ assert.match(script, /text\.textContent =/);
+ assert.match(script, /byline\.textContent =/);
 });
