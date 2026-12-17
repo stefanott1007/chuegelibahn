@@ -1,5 +1,5 @@
 [build]
-  command = "mkdir -p public && cp *.html styles.css script.js videoplayback.mp4 public/ && cp -R bilder public/"
+  command = "mkdir -p public && cp *.html styles.css script.js wall-ui.js videoplayback.mp4 public/ && cp -R bilder public/"
   publish = "public"
 
 [build.environment]
