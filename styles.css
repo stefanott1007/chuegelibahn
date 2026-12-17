@@ -2523,3 +2523,28 @@ textarea:focus-visible { outline: 3px solid #ff8b39; outline-offset: 3px; }
 @media(max-width: 900px) { .wall-entry-grid { grid-template-columns: 1fr; } .wall-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media(max-width: 600px) { .wall-entry-wrap { padding: 42px 0 50px; } .wall-grid { grid-template-columns: 1fr; gap: 18px; } .wall-paper { padding: 24px 20px; } .wall-heading { margin-bottom: 35px; } }
 @media(prefers-reduced-motion: reduce) { .wall-paper, .wall-paper-new { animation: none; } }
+
+
+/* Short, optional post-petition survey */
+.survey-main { min-height: 72vh; background: radial-gradient(circle at 7% 18%, #e3ecd1 0 9%, transparent 9.3%), linear-gradient(140deg, #f7f5e9, #edf3e6); padding: clamp(45px, 7vw, 90px) 16px; }
+.survey-shell { max-width: 710px; margin: auto; }
+.survey-topline { display: flex; justify-content: space-between; align-items: center; gap: 20px; color: #345c41; font-weight: 800; font-size: .94rem; margin-bottom: 13px; }
+.survey-progress { background: #d5dfcf; height: 7px; border-radius: 12px; overflow: hidden; margin-bottom: 22px; }
+.survey-progress span { display: block; height: 100%; width: 20%; border-radius: inherit; background: #418565; transition: width .25s ease; }
+.survey-card { background: #fffefa; padding: clamp(26px, 5vw, 55px); border: 1px solid #d9e2d2; border-radius: 20px; box-shadow: 0 12px 35px #2b553a14; }
+.survey-card h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.11; margin: 0 0 22px; letter-spacing: -.045em; color: #27553b; }
+.survey-card h2 { font-size: 1.45rem; margin-top: 35px; }
+.survey-card p { line-height: 1.6; }
+.survey-hint { color: #536456; margin: 0 0 25px; }
+.survey-options { display: grid; gap: 13px; margin: 20px 0 30px; }
+.survey-option { display: flex; gap: 13px; align-items: center; cursor: pointer; background: #f3f7ef; border: 1.5px solid #d3e0cf; border-radius: 12px; padding: 15px 17px; font-size: 1.03rem; line-height: 1.4; }
+.survey-option:has(input:checked) { border-color: #24573b; background: #dfecd6; box-shadow: 0 0 0 1px #24573b; }
+.survey-option input { flex: 0 0 auto; width: 19px; height: 19px; accent-color: #24573b; }
+.survey-option:focus-within { outline: 3px solid #e8a94f; outline-offset: 2px; }
+.survey-controls { display: flex; flex-direction: column; gap: 15px; align-items: center; }
+.survey-controls .btn { width: 100%; }
+.survey-skip { border: none; background: transparent; padding: 7px 15px; font: inherit; font-weight: 700; color: #4b6455; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+#survey-error { color: #9c2929; font-weight: 700; }
+.survey-finish { text-align: center; }
+.survey-finish .btn { margin-top: 24px; }
+@media (prefers-reduced-motion: reduce) { .survey-progress span { transition: none; } }
