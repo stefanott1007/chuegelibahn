@@ -38,11 +38,9 @@
   <form id="wall-edit-form">
     <div class="wall-edit-top"><h2 id="wall-edit-heading">Deine Botschaft bearbeiten ✎</h2><button type="button" id="wall-edit-close" class="wall-edit-close" aria-label="Schliessen">×</button></div>
     <p class="smallprint">Du kannst deinen Zettel jederzeit korrigieren. Speichere den persönlichen Bearbeitungslink gut auf.</p>
-    <div class="field"><label for="wall-edit-name">Dein Name</label><input id="wall-edit-name" name="name" maxlength="80"></div>
+    <div class="field"><label for="wall-edit-name">Dein Name</label><input id="wall-edit-name" name="name" maxlength="80" required></div>
     <div class="field"><label for="wall-edit-message">Deine Botschaft</label><textarea id="wall-edit-message" name="message" maxlength="350" minlength="2" rows="5" required></textarea></div>
     <label class="wall-checkline"><input id="wall-edit-anonymous" name="anonymous" type="checkbox" value="yes"> Anonym anzeigen</label>
-    <div class="wall-edit-options"><div class="field"><label for="wall-edit-style">Zettelfarbe</label><select id="wall-edit-style" name="style"><option value="mint">Lindengrün</option><option value="sunny">Sonnengelb</option><option value="peach">Apricot</option><option value="sky">Himmelblau</option><option value="lilac">Flieder</option><option value="cream">Naturpapier</option></select></div>
-    <div class="field"><label for="wall-edit-font">Schriftstil</label><select id="wall-edit-font" name="font"><option value="hand">Handschrift</option><option value="marker">Frech &amp; fett</option><option value="serif">Klassisch</option></select></div></div>
     <p id="wall-edit-error" role="alert" class="smallprint" hidden></p>
     <div class="wall-edit-actions"><button type="submit" class="btn">Änderungen speichern ✓</button><button type="button" id="wall-copy-edit" class="btn light">Bearbeitungslink kopieren</button></div>
   </form>

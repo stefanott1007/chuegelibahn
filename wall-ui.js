@@ -27,36 +27,20 @@
     if (!result.ok) throw new Error(data.message || "Das hat leider nicht geklappt.");
     return data;
   }
+  function bindAnonymousName(checkbox, nameField) {
+    function sync() {
+      nameField.disabled = checkbox.checked;
+      nameField.required = !checkbox.checked;
+    }
+    checkbox.addEventListener("change", sync);
+    sync();
+    return sync;
+  }
   const entryForm = document.getElementById("wall-form");
   if (entryForm) {
     const error = document.getElementById("wall-error");
     const submit = entryForm.querySelector('[type="submit"]');
-    const preview = document.getElementById("wall-entry-preview");
-    const previewText = document.getElementById("wall-entry-preview-text");
-    function refreshPreview() {
-      const values = new FormData(entryForm);
-      const tone = values.get("style");
-      const font = values.get("font");
-      preview.className = "wall-note-preview wall-tone-" + (tones.includes(tone) ? tone : "mint") +
-        " wall-letter-" + (fonts.includes(font) ? font : "hand");
-      previewText.textContent = (entryForm.elements.message.value || "").trim() ||
-        "Ich freue mich auf die Chügelibahn!";
-    }
-    const anonymousBox = document.getElementById("wall-anonymous");
-    const publishBox = document.getElementById("wall-publish");
-    const publishLabel = document.getElementById("wall-publish-label");
-    const nameInput = entryForm.elements.namedItem("name");
-    function refreshConsent() {
-      const anonymous = anonymousBox.checked;
-      publishLabel.textContent = anonymous ? publishLabel.dataset.anonymous : publishLabel.dataset.named;
-      nameInput.disabled = anonymous;
-      publishBox.setCustomValidity(publishBox.checked ? "" :
-        "Bitte bestätige, dass deine Botschaft " + (anonymous ? "anonym " : "") + "auf der Pinnwand erscheinen darf.");
-    }
-    entryForm.addEventListener("input", refreshPreview);
-    entryForm.addEventListener("change", () => { refreshConsent(); refreshPreview(); });
-    refreshConsent();
-    refreshPreview();
+    bindAnonymousName(document.getElementById("wall-anonymous"), entryForm.elements.namedItem("name"));
     entryForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!entryForm.reportValidity()) return;
@@ -86,6 +70,7 @@
   const dialog = document.getElementById("wall-edit-dialog");
   const editForm = document.getElementById("wall-edit-form");
   const editError = document.getElementById("wall-edit-error");
+  const syncEditName = bindAnonymousName(editForm.elements.namedItem("anonymous"), editForm.elements.namedItem("name"));
   const newId = new URLSearchParams(location.search).get("neu");
   const editFragment = /^#edit=([0-9a-f-]{36})\.([0-9a-f]{64})$/i.exec(location.hash);
   if (editFragment) remember("edit:" + editFragment[1], editFragment[2]);
@@ -113,14 +98,18 @@
     editForm.elements.namedItem("name").value = note.name === "Anonym" ? "" : note.name;
     editForm.elements.namedItem("message").value = note.message;
     editForm.elements.namedItem("anonymous").checked = note.name === "Anonym";
-    editForm.elements.namedItem("style").value = tones.includes(note.noteStyle) ? note.noteStyle : "mint";
-    editForm.elements.namedItem("font").value = fonts.includes(note.fontStyle) ? note.fontStyle : "hand";
+    syncEditName();
     editError.hidden = true;
     dialog.showModal();
   }
+  function stableIndex(value, length) {
+    let hash = 0;
+    for (const character of value) hash = (Math.imul(hash, 33) + character.charCodeAt(0)) >>> 0;
+    return hash % length;
+  }
   function noteCard(note, index) {
-    const tone = tones.includes(note.noteStyle) ? note.noteStyle : tones[index % tones.length];
-    const font = fonts.includes(note.fontStyle) ? note.fontStyle : fonts[index % fonts.length];
+    const tone = tones.includes(note.noteStyle) ? note.noteStyle : tones[stableIndex(note.id, tones.length)];
+    const font = fonts.includes(note.fontStyle) ? note.fontStyle : fonts[stableIndex(note.id + ":font", fonts.length)];
     const card = element("article", "wall-note wall-tone-" + tone + " wall-letter-" + font);
     if (note.id === newId) card.classList.add("wall-note-new");
     const noteText = element("p", "wall-note-text", note.message);

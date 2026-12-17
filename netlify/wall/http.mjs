@@ -1,11 +1,17 @@
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { and, count, desc, eq, sql } from "drizzle-orm";
 import { donationWallLikes, donationWallMessages, rateBuckets } from "../../db/schema.ts";
 
 const baseHeaders = { "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer" };
 const pageSize = 18;
-const tones = new Set(["sunny", "mint", "peach", "sky", "lilac", "cream"]);
-const fonts = new Set(["hand", "marker", "serif"]);
+const toneList = ["sunny", "mint", "peach", "sky", "lilac", "cream"];
+const fontList = ["hand", "marker", "serif"];
+const tones = new Set(toneList);
+const fonts = new Set(fontList);
+// Each note receives an independently chosen, persistent pastel color and handwriting font.
+export function randomNoteTheme(pick = (length) => randomInt(length)) {
+  return { noteStyle: toneList[pick(toneList.length)], fontStyle: fontList[pick(fontList.length)] };
+}
 const isUuid = (v) => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 const hash = (v) => createHash("sha256").update(v).digest("hex");
 const reply = (status, data, headers = {}) => Response.json(data, { status, headers: { ...baseHeaders, ...headers } });
@@ -19,11 +25,14 @@ function validContent(fields) {
   const message = cleanText(fields.get("message"), 350);
   const name = cleanText(fields.get("name") ?? "", 80);
   const anonymous = fields.get("anonymous") === "yes";
-  const noteStyle = fields.get("style") || "mint";
-  const fontStyle = fields.get("font") || "hand";
-  if (!message || message.length < 2 || name === null ||
-      ![null, "yes"].includes(fields.get("anonymous")) || !tones.has(noteStyle) || !fonts.has(fontStyle)) return null;
-  return { displayName: anonymous ? null : name || null, anonymous, message, noteStyle, fontStyle };
+  // Older cached forms may still send a style and font. Validate, then ignore them.
+  const noteStyle = fields.get("style");
+  const fontStyle = fields.get("font");
+  if (!message || message.length < 2 || name === null || (!anonymous && !name) ||
+      ![null, "yes"].includes(fields.get("anonymous")) ||
+      (noteStyle !== null && !tones.has(noteStyle)) ||
+      (fontStyle !== null && !fonts.has(fontStyle))) return null;
+  return { displayName: anonymous ? null : name, anonymous, message };
 }
 async function limited(db, context, category, maximum) {
   const now = Date.now();
@@ -88,15 +97,17 @@ export function createWallHandler(getDatabase) {
 
       if (action === "create") {
         if (fields.get("website")) return reply(200, { ok: true });
-        if (fields.get("publish") !== "yes" || fields.get("flow") !== "spende-erfolgreich")
-          return reply(400, { message: "Bitte bestätige die öffentliche Veröffentlichung." });
+        // Publishing is explicit in the button and short public-visibility notice.
+        // Accept publish=yes from cached older forms but require no extra checkbox.
+        if (fields.get("flow") !== "spende-erfolgreich" || ![null, "yes"].includes(fields.get("publish")))
+          return reply(400, { message: "Bitte verwende das Formular auf der Dankesseite." });
         const content = validContent(fields);
         if (!content) return reply(400, { message: "Bitte überprüfe deine Botschaft." });
         if (!await limited(db, context, "create", 2))
           return reply(429, { message: "Bitte versuche es später nochmals." });
         const editToken = randomBytes(32).toString("hex");
         const [saved] = await db.insert(donationWallMessages).values({
-          ...content, editTokenHash: hash(editToken),
+          ...content, ...randomNoteTheme(), editTokenHash: hash(editToken),
         }).returning({ id: donationWallMessages.id });
         return reply(201, { ok: true, id: saved.id, editToken });
       }

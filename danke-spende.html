@@ -17,43 +17,13 @@
     <div class="wall-entry-intro"><h1>Danke für deine Unterstützung</h1><p>Mit dir kommt die Chügelibahn am Walcheweiher ein Stück näher.</p></div>
     <section class="form-card wall-entry-form" aria-labelledby="wall-entry-heading">
       <h2 id="wall-entry-heading">Möchtest du noch eine Botschaft für die Pinnwand hinterlassen?</h2>
-      <p>Deine Worte werden zusammen mit den anderen Botschaften öffentlich auf unserer Pinnwand angezeigt.</p>
       <form id="wall-form" action="/api/wall" method="post">
         <input type="hidden" name="flow" value="spende-erfolgreich">
         <div hidden aria-hidden="true"><label for="wall-website">Website</label><input id="wall-website" name="website" tabindex="-1" autocomplete="off"></div>
-        <div class="field"><label for="wall-name">Dein Name</label><input id="wall-name" name="name" maxlength="80" autocomplete="given-name" placeholder="Dein Vorname oder Wunschname"></div>
-        <div class="field"><label for="wall-message">Deine Botschaft</label><textarea id="wall-message" name="message" maxlength="350" minlength="2" rows="4" required placeholder="Was möchtest du zur Chügelibahn sagen?"></textarea></div>
-
-        <fieldset class="wall-style-field"><legend>Welche Farbe darf dein Zettel haben?</legend>
-          <div class="wall-style-choices">
-            <label class="wall-color-choice wall-tone-mint"><input type="radio" name="style" value="mint" checked><span>Grün</span></label>
-            <label class="wall-color-choice wall-tone-sunny"><input type="radio" name="style" value="sunny"><span>Gelb</span></label>
-            <label class="wall-color-choice wall-tone-peach"><input type="radio" name="style" value="peach"><span>Apricot</span></label>
-            <label class="wall-color-choice wall-tone-sky"><input type="radio" name="style" value="sky"><span>Blau</span></label>
-            <label class="wall-color-choice wall-tone-lilac"><input type="radio" name="style" value="lilac"><span>Flieder</span></label>
-            <label class="wall-color-choice wall-tone-cream"><input type="radio" name="style" value="cream"><span>Natur</span></label>
-          </div>
-        </fieldset>
-        <fieldset class="wall-style-field"><legend>Und wie soll deine Schrift aussehen?</legend><div class="wall-font-choices">
-          <label><input type="radio" name="font" value="hand" checked> Handschrift</label>
-          <label><input type="radio" name="font" value="marker"> Frech &amp; fett</label>
-          <label><input type="radio" name="font" value="serif"> Klassisch</label>
-        </div></fieldset>
-        <div class="wall-note-preview wall-tone-mint wall-letter-hand" id="wall-entry-preview" aria-label="Vorschau deiner Botschaft">
-          <span class="wall-preview-label">So könnte dein Zettel aussehen</span>
-          <p id="wall-entry-preview-text">Ich freue mich auf die Chügelibahn!</p>
-        </div>
-        <p class="smallprint wall-edit-explain">Nach dem Veröffentlichen bekommst du einen persönlichen Link, mit dem du deine Botschaft später bearbeiten kannst.</p>
-        <fieldset class="wall-choice-group">
-          <legend>Mit oder ohne Namen?</legend>
-          <div class="checkline"><input type="checkbox" id="wall-anonymous" name="anonymous" value="yes" aria-describedby="wall-anonymous-hint"><label for="wall-anonymous">Meine Botschaft anonym veröffentlichen</label></div>
-          <p class="smallprint wall-choice-hint" id="wall-anonymous-hint">Freiwillig. Dann steht «Anonym» statt deines Namens auf dem Zettel.</p>
-        </fieldset>
-        <fieldset class="wall-choice-group wall-consent-group">
-          <legend>Einverständnis <span class="wall-required">(nötig)</span></legend>
-          <div class="checkline"><input type="checkbox" id="wall-publish" name="publish" value="yes" required aria-describedby="wall-publish-hint"><label for="wall-publish" id="wall-publish-label" data-named="Ich bin einverstanden, dass meine Botschaft mit meinem gewählten Namen öffentlich auf der Pinnwand erscheint." data-anonymous="Ich bin einverstanden, dass meine Botschaft anonym auf der Pinnwand erscheint.">Ich bin einverstanden, dass meine Botschaft mit meinem gewählten Namen öffentlich auf der Pinnwand erscheint.</label></div>
-          <p class="smallprint wall-choice-hint" id="wall-publish-hint">Auch anonyme Botschaften sind öffentlich sichtbar. Darum brauchen wir in jedem Fall deine Zustimmung, bevor wir deinen Zettel aufhängen.</p>
-        </fieldset>
+        <div class="field"><label for="wall-name">Dein Name</label><input id="wall-name" name="name" maxlength="80" required autocomplete="given-name" placeholder="Dein Vorname oder Wunschname"></div>
+        <div class="field"><label for="wall-message">Deine Botschaft</label><textarea id="wall-message" name="message" maxlength="350" minlength="2" rows="4" required placeholder="Die Kinder lassen Chügeli rollen, wir gönnen uns ein Gipfeli! 🥐😄"></textarea></div>
+        <div class="checkline"><input type="checkbox" id="wall-anonymous" name="anonymous" value="yes"><label for="wall-anonymous">Meine Botschaft anonym veröffentlichen</label></div>
+        <p class="smallprint wall-publish-note">Mit dem Abschicken wird deine Botschaft öffentlich auf der Pinnwand angezeigt.</p>
         <button class="btn full" type="submit">Botschaft auf die Pinnwand hängen ↗</button>
         <p id="wall-error" role="alert" class="smallprint" hidden></p>
       </form>

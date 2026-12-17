@@ -2747,3 +2747,7 @@ body[data-page="pinnwand"] .wall-sentinel { height:1px;margin-top:20px; }
 .wall-choice-hint{margin:0 0 0 27px;opacity:.85;line-height:1.5}
 .wall-consent-group{border-top:1px solid rgba(0,0,0,.12);padding-top:14px}
 .wall-required{font-weight:400;opacity:.75}
+
+/* A short, friendly thank-you wall form without extra choice controls. */
+.wall-entry-form .wall-publish-note{margin:8px 0 16px;color:#506653;line-height:1.45}
+.wall-entry-form input:disabled,.wall-edit-dialog input:disabled{opacity:.55;cursor:not-allowed}
