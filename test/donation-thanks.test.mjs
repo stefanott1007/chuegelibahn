@@ -53,9 +53,3 @@ test("public wall is compact, with no promotional elements and automatic loading
  assert.match(styles, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });
 
-test("TWINT donors can reach the message wall when app-to-browser redirect fails", async () => {
-  const donation = await readFile(new URL("../spenden.html", import.meta.url), "utf8");
-  assert.match(donation, /Schon mit TWINT gespendet/);
-  assert.match(donation, /href="danke-spende\.html"/);
-  assert.match(donation, /Wechsle nach der Zahlung zurück in deinen Browser/);
-});

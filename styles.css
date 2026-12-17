@@ -2739,9 +2739,3 @@ body[data-page="pinnwand"] .wall-sentinel { height:1px;margin-top:20px; }
   body[data-page="pinnwand"] .wall-note:hover { translate:0; }
 }
 
-/* Return path if the TWINT app doesn't navigate back to the RaiseNow custom result page. */
-.donation-after-payment{background:#edf2e5;border:1px solid #c5d9b9;border-radius:14px;padding:18px 20px;margin:19px 0 0;color:#24513a}
-.donation-after-payment strong{font-size:1.08rem;display:block;margin-bottom:8px}
-.donation-after-payment p{font-size:.94rem;line-height:1.55;margin:0 0 14px}
-.donation-after-payment .btn{display:inline-flex;justify-content:center;align-items:center;white-space:normal;text-align:center}
-@media(max-width:600px){.donation-after-payment{padding:16px}.donation-after-payment .btn{width:100%}}
