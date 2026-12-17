@@ -95,4 +95,5 @@ export const petitionSurveyAnswers = pgTable("petition_survey_answers", {
   visitInterest: text("visit_interest"),
   donationInterest: text("donation_interest"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  brevoSyncedAt: timestamp("brevo_synced_at", { withTimezone: true }),
 });
