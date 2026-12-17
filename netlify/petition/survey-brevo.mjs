@@ -57,12 +57,22 @@ export function surveyAttribute(question, answer) {
   return { [name]: values.map((value) => labels[question][value]).join(" | ") };
 }
 
-export async function syncSurveyAnswer(apiKey, email, question, answer, fetcher = fetch) {
-  const attributes = surveyAttribute(question, answer);
+export async function syncSurveyAnswers(apiKey, email, answers, fetcher = fetch) {
+  const attributes = {};
+  for (const [question, column] of Object.entries({
+    wishes: "wishes", children_relation: "childrenRelation", interests: "interests",
+    visit_interest: "visitInterest", donation_interest: "donationInterest",
+  })) {
+    const raw = answers[column];
+    if (raw === null || raw === undefined) continue;
+    let answer;
+    try { answer = JSON.parse(raw); } catch { return false; }
+    Object.assign(attributes, surveyAttribute(question, answer));
+  }
   if (!Object.keys(attributes).length) return true;
 
-  // A missing attribute must never be silently ignored by Brevo.
-  // Only provision the one field being updated; other contact fields stay untouched.
+  // Brevo silently ignores undefined contact fields, so ensure every
+  // custom attribute exists before sending the contact update.
   const fields = await request(apiKey, "/contacts/attributes", {}, fetcher);
   if (!fields.ok) return false;
   const existing = await fields.json();
@@ -73,13 +83,22 @@ export async function syncSurveyAnswer(apiKey, email, question, answer, fetcher 
       const made = await request(apiKey, "/contacts/attributes/normal/" + name, {
         method: "POST", body: { type: "text" },
       }, fetcher);
-      // Another concurrent petition response might have created the same field.
       if (!made.ok && made.status !== 400 && made.status !== 409) return false;
     }
   }
-  // The petition list is intentional; never add to the newsletter list.
+  // Always use the existing petition contact, never newsletter list 6.
   const response = await request(apiKey, "/contacts", {
     method: "POST", body: { email, listIds: [5], updateEnabled: true, attributes },
   }, fetcher);
   return response.ok;
+}
+
+// Support focused tests and optional single-answer flows.
+export async function syncSurveyAnswer(apiKey, email, question, answer, fetcher = fetch) {
+  const col = {
+    wishes: "wishes", children_relation: "childrenRelation", interests: "interests",
+    visit_interest: "visitInterest", donation_interest: "donationInterest",
+  }[question];
+  if (!col) return false;
+  return syncSurveyAnswers(apiKey, email, { [col]: JSON.stringify(answer) }, fetcher);
 }
