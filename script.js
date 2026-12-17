@@ -147,8 +147,8 @@
         options: [
           ["eigene-kinder", "Ich habe eigene Kinder"],
           ["enkelkinder", "Ich habe Enkelkinder"],
+          ["freunde-mit-kindern", "Ich habe Freunde mit Kindern"],
           ["beruflich", "Ich verbringe beruflich Zeit mit Kindern"],
-          ["privat", "Ich verbringe privat Zeit mit Kindern"],
           ["kein-direkter-bezug", "Ich habe keinen direkten Bezug zu Kindern"],
         ],
       },
@@ -213,7 +213,8 @@
           wrap.append(input, span);
           options.append(wrap);
         }
-        next.textContent = step === 4 ? "Weiter →" : "Weiter →";
+        next.textContent = "Weiter →";
+        next.hidden = !question.multi;
         skip.textContent = step === 4 ? "Ohne Spende abschliessen" : "Frage überspringen";
         error.hidden = true;
       }
@@ -261,7 +262,7 @@
       });
       skip.addEventListener("click", () => submitStep(null));
       options.addEventListener("change", (event) => {
-        if (step === 4 && event.target.matches('input[type="radio"]')) {
+        if (!questions[step].multi && event.target.matches('input[type="radio"]')) {
           submitStep(event.target.value);
         }
       });
