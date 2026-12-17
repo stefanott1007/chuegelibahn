@@ -1,6 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { petitionSurveyAnswers, signatures } from "../../db/schema.ts";
+import { syncSurveyAnswer } from "./survey-brevo.mjs";
 
 const noStore = { "cache-control": "no-store", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff" };
 const questions = {
@@ -33,7 +34,7 @@ function parseToken(token, secret, now) {
 function reply(status, data) {
   return Response.json(data, { status, headers: noStore });
 }
-export function createSurveyHandler(getDatabase, env = process.env) {
+export function createSurveyHandler(getDatabase, env = process.env, fetcher = fetch) {
   return async function survey(request, context) {
     if (request.method !== "POST") return new Response(null, { status: 405, headers: { ...noStore, allow: "POST" } });
     const deployed = context.deploy?.context === "production" && context.deploy.published;
@@ -60,13 +61,19 @@ export function createSurveyHandler(getDatabase, env = process.env) {
     if (!valid) return reply(400, { message: "Ungültige Antwort." });
     try {
       const db = getDatabase();
-      const [signed] = await db.select({ id: signatures.id }).from(signatures).where(and(eq(signatures.id, id), eq(signatures.isTest, preview)));
+      const [signed] = await db.select({ id: signatures.id, email: signatures.email }).from(signatures).where(and(eq(signatures.id, id), eq(signatures.isTest, preview)));
       if (!signed) return reply(403, { message: "Diese Umfrage ist nicht mehr verfügbar." });
       const value = answer === null ? null : JSON.stringify(answer);
       const columns = { wishes: "wishes", children_relation: "childrenRelation", interests: "interests", visit_interest: "visitInterest", donation_interest: "donationInterest" };
       const key = columns[question];
       await db.insert(petitionSurveyAnswers).values({ signatureId: id, [key]: value })
         .onConflictDoUpdate({ target: petitionSurveyAnswers.signatureId, set: { [key]: value, updatedAt: sql`now()` } });
+      // Preview never reaches Brevo. If syncing fails, keep the stored answer
+      // and let the respondent retry without losing the selected option.
+      if (!preview && answer !== null && !(Array.isArray(answer) && answer.length === 0)) {
+        const synchronized = await syncSurveyAnswer(env.BREVO_API_KEY, signed.email, question, answer, fetcher);
+        if (!synchronized) return reply(503, { message: "Deine Antwort ist gespeichert, aber noch nicht in Brevo angekommen. Bitte versuche es nochmals." });
+      }
       return reply(200, { ok: true });
     } catch {
       console.error("Petition survey: answers could not be saved");
