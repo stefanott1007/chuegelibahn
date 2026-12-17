@@ -68,8 +68,8 @@
 
   const grid = document.getElementById("wall-messages");
   if (!grid) return;
-  const more = document.getElementById("wall-more");
-  const total = document.getElementById("wall-total");
+  const sentinel = document.getElementById("wall-sentinel");
+  let hasMore = false;
   const empty = document.getElementById("wall-empty");
   const dialog = document.getElementById("wall-edit-dialog");
   const editForm = document.getElementById("wall-edit-form");
@@ -111,9 +111,7 @@
     const font = fonts.includes(note.fontStyle) ? note.fontStyle : fonts[index % fonts.length];
     const card = element("article", "wall-note wall-tone-" + tone + " wall-letter-" + font);
     if (note.id === newId) card.classList.add("wall-note-new");
-    const decorativePin = element("span", "wall-pin");
-    decorativePin.setAttribute("aria-hidden", "true");
-    const noteText = element("p", "wall-note-text", "«" + note.message + "»");
+    const noteText = element("p", "wall-note-text", note.message);
     const meta = element("div", "wall-note-meta");
     const byline = element("span", "wall-note-byline", "– " + note.name);
     const date = element("span", "wall-note-date", displayDate(note.createdAt));
@@ -158,14 +156,32 @@
       editButton.addEventListener("click", () => editMessage(note));
       controls.append(editButton);
     }
-    card.append(decorativePin, noteText, meta, controls);
+    card.append(noteText, meta, controls);
     return card;
   }
+  // Compact, varied card heights in natural reading order, even on mobile.
+  function layoutNotes() {
+    const style = getComputedStyle(grid);
+    const row = parseFloat(style.gridAutoRows) || 8;
+    const gap = parseFloat(style.rowGap) || 12;
+    for (const card of grid.children) {
+      card.style.gridRowEnd = "auto";
+      card.style.gridRowEnd = "span " + Math.ceil((card.offsetHeight + gap) / (row + gap));
+    }
+  }
+  let resizeQueued = false;
+  window.addEventListener("resize", () => {
+    if (resizeQueued) return;
+    resizeQueued = true;
+    requestAnimationFrame(() => { resizeQueued = false; layoutNotes(); });
+  });
+  if (document.fonts && document.fonts.ready)
+    document.fonts.ready.then(layoutNotes).catch(() => {});
+
   async function load(reset = false) {
     if (loading) return;
     loading = true;
-    more.disabled = true;
-    if (reset) { page = 0; grid.replaceChildren(); }
+    if (reset) { page = 0; grid.replaceChildren(); hasMore = false; sentinel.hidden = true; }
     try {
       const source = api + "?page=" + page + ((reset || newId) ? "&fresh=1" : "");
       const response = await fetch(source, { cache: "no-store" });
@@ -174,20 +190,32 @@
       if (!Array.isArray(result.messages)) throw new Error();
       const baseIndex = page * 18;
       result.messages.forEach((note, index) => grid.append(noteCard(note, baseIndex + index)));
-      total.textContent = result.total === 1 ? "1 Botschaft aus unserer Community" :
-        (Number(result.total) || 0).toLocaleString("de-CH") + " Botschaften aus unserer Community";
       empty.hidden = Number(result.total) !== 0;
       status.textContent = "";
-      more.hidden = !result.hasMore;
       page++;
+      hasMore = Boolean(result.hasMore);
+      requestAnimationFrame(() => {
+        layoutNotes();
+        sentinel.hidden = !hasMore;
+      });
     } catch {
-      status.textContent = "Die Botschaften konnten gerade nicht geladen werden. Bitte versuche es später nochmals.";
+      hasMore = false;
+      sentinel.hidden = true;
+      status.textContent = "Die Botschaften konnten gerade nicht geladen werden. Bitte lade die Seite nochmals.";
     } finally {
       loading = false;
-      more.disabled = false;
     }
   }
-  more.addEventListener("click", () => load());
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some(entry => entry.isIntersecting) && hasMore && !loading) load();
+    }, { rootMargin: "300px 0px" });
+    observer.observe(sentinel);
+  } else {
+    window.addEventListener("scroll", () => {
+      if (hasMore && !loading && sentinel.getBoundingClientRect().top < innerHeight + 300) load();
+    }, { passive: true });
+  }
   editForm.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!editing || !editForm.reportValidity()) return;

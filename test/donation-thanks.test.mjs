@@ -16,8 +16,8 @@ test("public wall outputs user messages as text, not HTML", async () => {
  const wall = await readFile(new URL("../pinnwand.html", import.meta.url), "utf8");
  const script = await readFile(new URL("../script.js", import.meta.url), "utf8");
  const ui = await readFile(new URL("../wall-ui.js", import.meta.url), "utf8");
- assert.match(wall, /Eure Worte/);
- assert.match(wall, /Pinnwand teilen/);
+ assert.match(wall, /Offene Pinnwand/);
+ assert.doesNotMatch(wall, /Pinnwand teilen/);
  assert.match(wall, /id="wall-messages"/);
  assert.match(wall, /id="wall-edit-dialog"/);
  assert.match(ui, /noteText\.textContent =/);
@@ -39,4 +39,16 @@ test("community wall supports private edit links, colors and accessible hearts",
  assert.match(api, /randomBytes\(32\)/);
  assert.match(api, /onConflictDoNothing/);
  assert.match(migration, /PRIMARY KEY \(message_id, voter_hash\)/);
+});
+
+test("public wall is compact, with no promotional elements and automatic loading", async () => {
+ const wall = await readFile(new URL("../pinnwand.html", import.meta.url), "utf8");
+ const ui = await readFile(new URL("../wall-ui.js", import.meta.url), "utf8");
+ const styles = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+ assert.match(wall, /Ein kleiner Ort für eure Gedanken/);
+ assert.doesNotMatch(wall, /community-track-art|wall-board-invite|wall-more|wall-actions/);
+ assert.match(wall, /id="wall-sentinel"/);
+ assert.match(ui, /IntersectionObserver/);
+ assert.match(ui, /gridRowEnd/);
+ assert.match(styles, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 });

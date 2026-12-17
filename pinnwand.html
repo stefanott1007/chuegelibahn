@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <meta name="theme-color" content="#f8f7f0" />
-  <meta name="description" content="Persönliche Botschaften aus der Waldspiel-Winti-Community. Entdecke, was andere zur Chügelibahn sagen." />
+  <meta name="description" content="Ein kleiner Ort für Gedanken und Wünsche zur Chügelibahn Winti." />
   <title>Unsere Pinnwand – Waldspiel Winti</title>
   <link rel="stylesheet" href="styles.css" />
   <script src="script.js" defer></script>
@@ -23,31 +23,15 @@
 <main class="thanks-page community-wall">
   <section class="community-hero">
     <div class="shell community-hero-inner">
-      <div>
-        <span class="eyebrow">WINTI MACHT MIT · EURE PINNWAND</span>
-        <h1>Eure Worte.<br><em>Unser Antrieb.</em></h1>
-        <p>Hier hängen die Gedanken von Menschen, die unsere Chügelibahn unterstützen. Jede Botschaft macht unsere Idee ein Stück lebendiger. 💚</p>
-        <div class="wall-community-pill" id="wall-total" aria-live="polite">Botschaften aus unserer Community</div>
-      </div>
-      <div class="community-track-art" aria-hidden="true"><div class="community-track"></div><div class="community-ball"></div><span class="community-leaf leaf-one">✳</span><span class="community-leaf leaf-two">✦</span></div>
+      <h1>Offene Pinnwand</h1>
+      <p>Ein kleiner Ort für eure Gedanken, liebe Worte und Wünsche, die ihr unserer Chügelibahn mit auf den Weg geben möchtet.</p>
     </div>
   </section>
   <section class="shell wall-wrap community-messages-section">
-    <div class="wall-board-heading"><div><span class="eyebrow">VON WINTI. FÜR WINTI.</span><h2>So viele schöne Gedanken.</h2></div><p>Lies dich durch die Zettel, verteile ein Herz und lass dich von den anderen inspirieren.</p></div>
     <p id="wall-status" class="wall-status" role="status">Botschaften werden geladen …</p>
-    <div id="wall-empty" class="wall-empty" hidden>
-      <span class="wall-empty-icon" aria-hidden="true">🌱</span>
-      <h3>Jede grosse Idee fängt klein an.</h3>
-      <p>Hier entsteht unsere gemeinsame Pinnwand. Wir freuen uns auf die ersten persönlichen Botschaften.</p>
-      <p class="wall-empty-signature">Stefan · Verein Waldspiel Winti</p>
-      <a class="btn" href="spenden.html">Chügelibahn unterstützen ↗</a>
-    </div>
+    <div id="wall-empty" class="wall-empty" hidden><p>Hier ist noch Platz für die ersten Gedanken.</p></div>
     <div id="wall-messages" class="wall-grid" aria-label="Persönliche Botschaften unserer Community"></div>
-    <div class="wall-actions">
-      <button type="button" id="wall-more" class="btn light" hidden>Mehr Botschaften entdecken ↓</button>
-      <a href="https://wa.me/?text=Schau%20dir%20die%20Ch%C3%BCgelibahn-Idee%20f%C3%BCr%20Winterthur%20an%3A%20https%3A%2F%2Fwaldspielwinti.ch%2Fpinnwand.html" class="btn" target="_blank" rel="noopener noreferrer">Pinnwand teilen ↗</a>
-    </div>
-    <div class="wall-board-invite"><span aria-hidden="true">♥</span><div><strong>Auch du kannst etwas ins Rollen bringen.</strong><p>Unterstütze unsere Chügelibahn und hinterlasse nach deiner Spende deine persönliche Botschaft.</p></div><a href="spenden.html" class="btn">Jetzt mithelfen ↗</a></div>
+    <div id="wall-sentinel" class="wall-sentinel" aria-hidden="true" hidden></div>
   </section>
 </main>
 <dialog id="wall-edit-dialog" class="wall-edit-dialog" aria-labelledby="wall-edit-heading">
