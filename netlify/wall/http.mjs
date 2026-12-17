@@ -30,7 +30,7 @@ async function limited(db, context, category, maximum) {
   const bucket = new Date(Math.floor(now / 600000) * 600000);
   const fingerprint = hash("donation-wall:" + category + ":" + bucket.toISOString() + ":" + (context.ip || "unknown"));
   const [row] = await db.insert(rateBuckets).values({ bucket, fingerprint }).onConflictDoUpdate({
-    target: [rateBuckets.bucket, rateBuckets.fingerprint], set: { attempts: sql.raw('"attempts" + 1') },
+    target: [rateBuckets.bucket, rateBuckets.fingerprint], set: { attempts: sql`${rateBuckets.attempts} + 1` },
   }).returning({ attempts: rateBuckets.attempts });
   return row.attempts <= maximum;
 }
@@ -153,8 +153,10 @@ export function createWallHandler(getDatabase) {
         return row.hearts;
       });
       return hearts === null ? reply(404, { message: "Botschaft nicht gefunden." }) : reply(200, { ok: true, hearts });
-    } catch {
-      console.error("Community wall: request failed");
+    } catch (error) {
+      // Never log private names, messages, tokens or request bodies.
+      const sqlState = typeof error?.code === "string" && /^[0-9A-Z]{5}$/.test(error.code) ? error.code : "unknown";
+      console.error("Community wall: request failed", { kind: error?.name || "Error", sqlState });
       return reply(503, { message: "Die Pinnwand ist vorübergehend nicht erreichbar." });
     }
   };
