@@ -42,8 +42,20 @@
       previewText.textContent = (entryForm.elements.message.value || "").trim() ||
         "Ich freue mich auf die Chügelibahn!";
     }
+    const anonymousBox = document.getElementById("wall-anonymous");
+    const publishBox = document.getElementById("wall-publish");
+    const publishLabel = document.getElementById("wall-publish-label");
+    const nameInput = entryForm.elements.namedItem("name");
+    function refreshConsent() {
+      const anonymous = anonymousBox.checked;
+      publishLabel.textContent = anonymous ? publishLabel.dataset.anonymous : publishLabel.dataset.named;
+      nameInput.disabled = anonymous;
+      publishBox.setCustomValidity(publishBox.checked ? "" :
+        "Bitte bestätige, dass deine Botschaft " + (anonymous ? "anonym " : "") + "auf der Pinnwand erscheinen darf.");
+    }
     entryForm.addEventListener("input", refreshPreview);
-    entryForm.addEventListener("change", refreshPreview);
+    entryForm.addEventListener("change", () => { refreshConsent(); refreshPreview(); });
+    refreshConsent();
     refreshPreview();
     entryForm.addEventListener("submit", async (event) => {
       event.preventDefault();
