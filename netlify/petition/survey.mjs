@@ -67,7 +67,7 @@ export function createSurveyHandler(getDatabase, env = process.env, fetcher = fe
       const columns = { wishes: "wishes", children_relation: "childrenRelation", interests: "interests", visit_interest: "visitInterest", donation_interest: "donationInterest" };
       const key = columns[question];
       await db.insert(petitionSurveyAnswers).values({ signatureId: id, [key]: value, brevoSyncedAt: null })
-        .onConflictDoUpdate({ target: petitionSurveyAnswers.signatureId, set: { [key]: value, updatedAt: sql`now()`, brevoSyncedAt: null } });
+        .onConflictDoUpdate({ target: petitionSurveyAnswers.signatureId, set: { [key]: value, updatedAt: sql`now()`, brevoSyncedAt: null, revision: sql`${petitionSurveyAnswers.revision} + 1` } });
       // Return success immediately; the scheduled function retries any failed
       // Brevo sync. The local response remains saved even during an outage.
       if (!preview && context.waitUntil) {
