@@ -59,7 +59,7 @@ export function confirmationMessage(email, id, { firstName, optIn = false, sandb
     sender: SENDER,
     subject: "Merci für deine Unterschrift",
     textContent: [greeting, thanks, next, goal, handover, updates, ...(optIn ? [unsubscribeText] : [`${cta}: ${newsletterUrl}`]), "Liebe Grüsse\nStefan"].join("\n\n"),
-    htmlContent: `<p>${escapeHtml(greeting)}</p><p>${thanks}</p><p><strong>${next}</strong></p><p>${goal}</p><p>${handover}</p><p>${updates}</p>${optIn ? `<p>Keine Updates mehr? <a href="${optOutUrl}">Hier abmelden</a>.</p>` : `<p><a href="${newsletterUrl}">${cta}</a></p>`}<p>Liebe Grüsse<br>Stefan</p>`,
+    htmlContent: `<p>${escapeHtml(greeting)}</p><p>${thanks}</p><p><strong>${next}</strong></p><p>${goal}</p><p>${handover}</p><p>${optIn ? updates : updates.replace("Das ist vorerst die letzte E-Mail, die du von uns erhältst.", "<strong>Das ist vorerst die letzte E-Mail, die du von uns erhältst.</strong>")}</p>${optIn ? `<p>Keine Updates mehr? <a href="${optOutUrl}">Hier abmelden</a>.</p>` : `<p><a href="${newsletterUrl}">${cta}</a></p>`}<p>Liebe Grüsse<br>Stefan</p>`,
     headers,
     ...(sandbox ? { to: [{ email }] } : { messageVersions: [{ to: [{ email }] }] }),
   };
