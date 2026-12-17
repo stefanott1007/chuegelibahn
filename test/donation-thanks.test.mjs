@@ -15,7 +15,9 @@ test("personal message is requested after the payment, not before it", async () 
 test("public wall outputs user messages as text, not HTML", async () => {
  const wall = await readFile(new URL("../pinnwand.html", import.meta.url), "utf8");
  const script = await readFile(new URL("../script.js", import.meta.url), "utf8");
- assert.match(wall, /Danke für deine Unterstützung!/);
+ assert.match(wall, /Danke für deine Unterstützung<\/h1>/);
+ assert.match(wall, /Auf WhatsApp teilen/);
+ assert.doesNotMatch(wall, /Chügelibahn unterstützen/);
  assert.match(wall, /id="wall-messages"/);
  assert.match(script, /text\.textContent =/);
  assert.match(script, /byline\.textContent =/);
