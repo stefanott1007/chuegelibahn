@@ -42,6 +42,22 @@
     toastTimeout = setTimeout(() => toast.classList.remove("show"), 3800);
   }
 
+  // The public transparency page shares the petition's authoritative count.
+  const transparencyPetitionCount = document.getElementById("transparency-petition-count");
+  if (transparencyPetitionCount) {
+    fetch("/api/petition", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Petition count unavailable");
+        const data = await response.json();
+        if (!Number.isSafeInteger(data.count) || data.count < 0 ||
+            !["live", "closed"].includes(data.mode)) throw new Error("Invalid petition count");
+        transparencyPetitionCount.textContent = data.count.toLocaleString("de-CH");
+      })
+      .catch(() => {
+        transparencyPetitionCount.textContent = "Aktuell nicht verfügbar";
+      });
+  }
+
   const petitionForm = document.getElementById("petition-form");
   if (petitionForm) {
     const submit = petitionForm.querySelector('[type="submit"]');
