@@ -5,7 +5,7 @@ import { petitionSurveyAnswers, signatures } from "../../db/schema.ts";
 const noStore = { "cache-control": "no-store", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff" };
 const questions = {
   wishes: ["naturnahe-spielorte", "natur-entdecken", "bewegen", "fantasie"],
-  children_relation: ["eigene-kinder", "enkelkinder", "beruflich", "privat", "kein-direkter-bezug"],
+  children_relation: ["eigene-kinder", "enkelkinder", "freunde-mit-kindern", "beruflich", "kein-direkter-bezug"],
   interests: ["natur-tiere", "umweltschutz", "familienausfluege", "spielideen", "winterthur"],
   visit_interest: ["ja", "vielleicht", "eher-nicht", "keine-kinder-idee-gut"],
   donation_interest: ["ja", "nein"],
