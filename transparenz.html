@@ -40,18 +40,25 @@
             <h2>Alle Zahlen auf einen Blick.</h2>
             <div class="metric-grid">
               <div class="metric">
-                <small>Spendenstand (noch nicht live)</small><strong>Noch offen</strong>
+                <small>Spendenstand</small>
+                <div class="raisenow-live-frame">
+                  <iframe
+                    src="https://live.raisenow.io/nsvqs?variant=compact&amp;info=off&amp;lng=de&amp;confetti=off"
+                    title="Aktueller Spendenstand bei RaiseNow"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                    allow="fullscreen"
+                  ></iframe>
+                </div>
+                <a class="metric-source-link" href="https://live.raisenow.io/nsvqs?variant=compact&amp;info=off&amp;lng=de&amp;confetti=off" target="_blank" rel="noopener noreferrer">Spendenstand direkt bei RaiseNow ansehen ↗</a>
               </div>
               <div class="metric">
-                <small>Petitionsstand (noch nicht live)</small><strong>Noch offen</strong>
+                <small>Petitionsstand</small><strong id="transparency-petition-count" aria-live="polite">Wird geladen …</strong>
+                <span class="metric-caption">von 20’000 angestrebten Unterschriften</span>
               </div>
               <div class="metric">
                 <small>Erstes Finanzierungsziel</small><strong>CHF 5’800</strong>
               </div>
-            </div>
-            <div class="notice">
-              Der echte öffentliche Spendenstand folgt, sobald die Zahlungslösung eingerichtet und
-              die Kampagne gestartet ist. Bis dahin ist dies eine Vorschau, keine laufende Sammlung.
             </div>
             <div class="section-head budget-heading">
               <h2>Was kostet die Chügelibahn?</h2>
