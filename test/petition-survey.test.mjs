@@ -7,6 +7,7 @@ import { eq } from "drizzle-orm";
 import { petitionSurveyAnswers, signatures } from "../db/schema.ts";
 import { createSurveyHandler, surveyToken } from "../netlify/petition/survey.mjs";
 import { surveyAttribute, syncSurveyAnswer } from "../netlify/petition/survey-brevo.mjs";
+import { syncPendingSurveyAnswers } from "../netlify/petition/survey-delivery.mjs";
 
 const origin = "https://waldspielwinti.example.test";
 const secret = "test-only-survey-key";
@@ -45,6 +46,8 @@ test("valid petition holder saves all five steps; skip updates only own answers"
     throw Error("Unexpected Brevo path");
   };
   const handler = createSurveyHandler(() => db, env, brevo);
+  const pending = [];
+  const liveWithJobs = { ...production, waitUntil: (job) => pending.push(job) };
   const entries = [
     ["wishes", ["natur-entdecken", "fantasie"]],
     ["children_relation", "eigene-kinder"],
@@ -53,7 +56,8 @@ test("valid petition holder saves all five steps; skip updates only own answers"
     ["donation_interest", "nein"],
   ];
   for (const [question, answer] of entries) {
-    assert.equal((await handler(request(token, question, answer), production)).status, 200);
+    assert.equal((await handler(request(token, question, answer), liveWithJobs)).status, 200);
+    await Promise.all(pending.splice(0));
   }
   let [row] = await db.select().from(petitionSurveyAnswers);
   assert.equal(row.signatureId, signed.id);
@@ -61,7 +65,8 @@ test("valid petition holder saves all five steps; skip updates only own answers"
   assert.equal(JSON.parse(row.donationInterest), "nein");
   assert.equal(calls.filter((call) => call.url.endsWith("/contacts")).length, 5);
   assert.ok(calls.every((call) => !call.url.endsWith("/contacts") || !JSON.parse(call.opts.body).listIds.includes(6)));
-  assert.equal((await handler(request(token, "wishes", null), production)).status, 200);
+  assert.equal((await handler(request(token, "wishes", null), liveWithJobs)).status, 200);
+  await Promise.all(pending.splice(0));
   [row] = await db.select().from(petitionSurveyAnswers);
   assert.equal(row.wishes, null);
   assert.equal((await db.select().from(petitionSurveyAnswers).where(eq(petitionSurveyAnswers.signatureId, another.id))).length, 0);
@@ -115,14 +120,26 @@ test("Brevo survey mapping uses human-readable fields and never subscribes to ne
   });
 });
 
-test("Brevo outage does not lose database answers and returns retryable error", async (t) => {
+test("Brevo outage keeps answers and scheduled retry syncs later", async (t) => {
   const db = await database(t);
   const [signed] = await db.insert(signatures).values({
     email: "retry@example.org", firstName: "Anna", lastName: "Müller", isTest: false,
   }).returning();
   const handler = createSurveyHandler(() => db, env, async () => Response.json({}, { status: 503 }));
-  const response = await handler(request(surveyToken(signed.id, secret), "children_relation", "freunde-mit-kindern"), production);
-  assert.equal(response.status, 503);
+  const pending = [];
+  const response = await handler(request(surveyToken(signed.id, secret), "children_relation", "freunde-mit-kindern"), { ...production, waitUntil: (job) => pending.push(job) });
+  assert.equal(response.status, 200);
+  await Promise.all(pending);
   const [stored] = await db.select().from(petitionSurveyAnswers);
   assert.equal(JSON.parse(stored.childrenRelation), "freunde-mit-kindern");
+  assert.equal(stored.brevoSyncedAt, null);
+  const fetcher = async (url) => {
+    if (url.endsWith("/contacts/attributes")) return Response.json({ attributes: { normal: [] } });
+    if (url.includes("/contacts/attributes/normal/")) return Response.json({}, { status: 201 });
+    if (url.endsWith("/contacts")) return Response.json({}, { status: 201 });
+    throw Error("Unexpected Brevo URL");
+  };
+  assert.equal(await syncPendingSurveyAnswers(db, secret, fetcher), 1);
+  const [synced] = await db.select().from(petitionSurveyAnswers);
+  assert.ok(synced.brevoSyncedAt instanceof Date);
 });
