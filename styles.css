@@ -2568,3 +2568,6 @@ textarea:focus-visible { outline: 3px solid #ff8b39; outline-offset: 3px; }
   .survey-topline { font-size: .82rem; }
   .survey-card { padding: 24px 19px; }
 }
+
+/* Single-choice questions advance immediately; no redundant Continue button. */
+#survey-next[hidden] { display: none; }
