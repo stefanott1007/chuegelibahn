@@ -52,9 +52,16 @@
         if (!Number.isSafeInteger(data.count) || data.count < 0 ||
             !["live", "closed"].includes(data.mode)) throw new Error("Invalid petition count");
         transparencyPetitionCount.textContent = data.count.toLocaleString("de-CH");
+        const progress = document.getElementById("transparency-petition-progress");
+        const percentage = document.getElementById("transparency-petition-percentage");
+        const progressPercent = Math.min(100, data.count / 20000 * 100);
+        progress?.setAttribute("aria-valuenow", String(data.count));
+        if (progress) progress.firstElementChild.style.width = progressPercent + "%";
+        if (percentage) percentage.textContent = (data.count / 20000 * 100).toLocaleString("de-CH", { maximumFractionDigits: 1 }) + " % des Petitionsziels erreicht";
       })
       .catch(() => {
         transparencyPetitionCount.textContent = "Aktuell nicht verfügbar";
+        document.getElementById("transparency-petition-progress")?.removeAttribute("aria-valuenow");
       });
   }
 
