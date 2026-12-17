@@ -28,7 +28,7 @@ export async function syncPendingSurveyAnswers(db, apiKey, fetcher = fetch, sign
       await db.update(petitionSurveyAnswers).set({ brevoSyncedAt: new Date() })
         .where(and(
           eq(petitionSurveyAnswers.signatureId, answers.signatureId),
-          eq(petitionSurveyAnswers.updatedAt, answers.updatedAt),
+          eq(petitionSurveyAnswers.revision, answers.revision),
           isNull(petitionSurveyAnswers.brevoSyncedAt),
         ));
       completed++;
