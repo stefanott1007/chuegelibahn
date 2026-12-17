@@ -44,8 +44,16 @@
           <p id="wall-entry-preview-text">Ich freue mich auf die Chügelibahn!</p>
         </div>
         <p class="smallprint wall-edit-explain">Nach dem Veröffentlichen bekommst du einen persönlichen Link, mit dem du deine Botschaft später bearbeiten kannst.</p>
-        <div class="checkline"><input type="checkbox" id="wall-anonymous" name="anonymous" value="yes"><label for="wall-anonymous">Meine Botschaft anonym veröffentlichen</label></div>
-        <div class="checkline"><input type="checkbox" id="wall-publish" name="publish" value="yes" required><label for="wall-publish">Ich bin einverstanden, dass meine Botschaft und mein gewählter Name öffentlich angezeigt werden.</label></div>
+        <fieldset class="wall-choice-group">
+          <legend>Mit oder ohne Namen?</legend>
+          <div class="checkline"><input type="checkbox" id="wall-anonymous" name="anonymous" value="yes" aria-describedby="wall-anonymous-hint"><label for="wall-anonymous">Meine Botschaft anonym veröffentlichen</label></div>
+          <p class="smallprint wall-choice-hint" id="wall-anonymous-hint">Freiwillig. Dann steht «Anonym» statt deines Namens auf dem Zettel.</p>
+        </fieldset>
+        <fieldset class="wall-choice-group wall-consent-group">
+          <legend>Einverständnis <span class="wall-required">(nötig)</span></legend>
+          <div class="checkline"><input type="checkbox" id="wall-publish" name="publish" value="yes" required aria-describedby="wall-publish-hint"><label for="wall-publish" id="wall-publish-label" data-named="Ich bin einverstanden, dass meine Botschaft mit meinem gewählten Namen öffentlich auf der Pinnwand erscheint." data-anonymous="Ich bin einverstanden, dass meine Botschaft anonym auf der Pinnwand erscheint.">Ich bin einverstanden, dass meine Botschaft mit meinem gewählten Namen öffentlich auf der Pinnwand erscheint.</label></div>
+          <p class="smallprint wall-choice-hint" id="wall-publish-hint">Auch anonyme Botschaften sind öffentlich sichtbar. Darum brauchen wir in jedem Fall deine Zustimmung, bevor wir deinen Zettel aufhängen.</p>
+        </fieldset>
         <button class="btn full" type="submit">Botschaft auf die Pinnwand hängen ↗</button>
         <p id="wall-error" role="alert" class="smallprint" hidden></p>
       </form>
