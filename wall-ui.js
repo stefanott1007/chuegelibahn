@@ -27,20 +27,10 @@
     if (!result.ok) throw new Error(data.message || "Das hat leider nicht geklappt.");
     return data;
   }
-  function bindAnonymousName(checkbox, nameField) {
-    function sync() {
-      nameField.disabled = checkbox.checked;
-      nameField.required = !checkbox.checked;
-    }
-    checkbox.addEventListener("change", sync);
-    sync();
-    return sync;
-  }
   const entryForm = document.getElementById("wall-form");
   if (entryForm) {
     const error = document.getElementById("wall-error");
     const submit = entryForm.querySelector('[type="submit"]');
-    bindAnonymousName(document.getElementById("wall-anonymous"), entryForm.elements.namedItem("name"));
     entryForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (!entryForm.reportValidity()) return;
@@ -70,7 +60,6 @@
   const dialog = document.getElementById("wall-edit-dialog");
   const editForm = document.getElementById("wall-edit-form");
   const editError = document.getElementById("wall-edit-error");
-  const syncEditName = bindAnonymousName(editForm.elements.namedItem("anonymous"), editForm.elements.namedItem("name"));
   const newId = new URLSearchParams(location.search).get("neu");
   const editFragment = /^#edit=([0-9a-f-]{36})\.([0-9a-f]{64})$/i.exec(location.hash);
   if (editFragment) remember("edit:" + editFragment[1], editFragment[2]);
@@ -95,10 +84,8 @@
     const token = read("edit:" + note.id);
     if (!token) return;
     editing = { id: note.id, token };
-    editForm.elements.namedItem("name").value = note.name === "Anonym" ? "" : note.name;
+    editForm.elements.namedItem("name").value = note.name || "Anonym";
     editForm.elements.namedItem("message").value = note.message;
-    editForm.elements.namedItem("anonymous").checked = note.name === "Anonym";
-    syncEditName();
     editError.hidden = true;
     dialog.showModal();
   }

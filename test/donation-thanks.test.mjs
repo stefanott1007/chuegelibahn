@@ -8,7 +8,7 @@ test("personal message is requested after the payment, not before it", async () 
  assert.match(donation, /donate\.raisenow\.io\/nsvqs/);
  assert.doesNotMatch(donation, /donation-personal-name/);
  assert.match(entry, /Möchtest du noch eine Botschaft für die Pinnwand hinterlassen\?/);
- assert.match(entry, /Meine Botschaft anonym veröffentlichen/);
+ assert.doesNotMatch(entry, /Meine Botschaft anonym veröffentlichen/);
  assert.match(entry, /id="wall-form"/);
 });
 
@@ -45,7 +45,7 @@ test("public wall is compact, with no promotional elements and automatic loading
  const wall = await readFile(new URL("../pinnwand.html", import.meta.url), "utf8");
  const ui = await readFile(new URL("../wall-ui.js", import.meta.url), "utf8");
  const styles = await readFile(new URL("../styles.css", import.meta.url), "utf8");
- assert.match(wall, /Ein kleiner Ort für eure Gedanken/);
+ assert.doesNotMatch(wall, /Ein kleiner Ort für eure Gedanken/);
  assert.doesNotMatch(wall, /community-track-art|wall-board-invite|wall-more|wall-actions/);
  assert.match(wall, /id="wall-sentinel"/);
  assert.match(ui, /IntersectionObserver/);
@@ -54,21 +54,20 @@ test("public wall is compact, with no promotional elements and automatic loading
 });
 
 
-test("thanks form asks only name, message and optional anonymity, with visible publication notice", async () => {
+test("thanks form asks only name and message, with visible publication notice", async () => {
  const entry = await readFile(new URL("../danke-spende.html", import.meta.url), "utf8");
  const ui = await readFile(new URL("../wall-ui.js", import.meta.url), "utf8");
  const wall = await readFile(new URL("../pinnwand.html", import.meta.url), "utf8");
  const api = await readFile(new URL("../netlify/wall/http.mjs", import.meta.url), "utf8");
  assert.match(entry, /placeholder="Dein Vorname oder Wunschname"/);
- assert.match(entry, /Gipfeli!/);
+ assert.match(entry, /Dein Gruss, dein Wunsch/);
  assert.match(entry, /name="name" maxlength="80" required/);
  assert.match(entry, /name="message"/);
- assert.match(entry, /name="anonymous"/);
+ assert.doesNotMatch(entry, /name="anonymous"/);
  assert.match(entry, /Mit dem Abschicken wird deine Botschaft öffentlich/);
  assert.doesNotMatch(entry, /name="publish"|name="style"|name="font"|wall-entry-preview/);
- assert.doesNotMatch(wall, /wall-edit-style|wall-edit-font/);
- assert.match(ui, /nameField.disabled = checkbox.checked/);
- assert.match(ui, /nameField.required = !checkbox.checked/);
+ assert.doesNotMatch(wall, /wall-edit-style|wall-edit-font|wall-edit-anonymous/);
+ assert.doesNotMatch(ui, /bindAnonymousName|wall-anonymous|wall-edit-anonymous/);
  assert.match(api, /randomNoteTheme/);
  assert.match(api, /\.\.\.content, \.\.\.randomNoteTheme\(\)/);
  assert.match(api, /\[null, "yes"\]\.includes\(fields\.get\("publish"\)\)/);
