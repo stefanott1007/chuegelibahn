@@ -6,6 +6,7 @@ import { drizzle } from "drizzle-orm/pglite";
 import { eq } from "drizzle-orm";
 import { petitionSurveyAnswers, signatures } from "../db/schema.ts";
 import { createSurveyHandler, surveyToken } from "../netlify/petition/survey.mjs";
+import { surveyAttribute, syncSurveyAnswer } from "../netlify/petition/survey-brevo.mjs";
 
 const origin = "https://waldspielwinti.example.test";
 const secret = "test-only-survey-key";
@@ -35,7 +36,15 @@ test("valid petition holder saves all five steps; skip updates only own answers"
     { email: "two@example.org", firstName: "Beni", lastName: "Meier", isTest: false },
   ]).returning();
   const token = surveyToken(signed.id, secret);
-  const handler = createSurveyHandler(() => db, env);
+  const calls = [];
+  const brevo = async (url, opts) => {
+    calls.push({ url, opts });
+    if (url.endsWith("/contacts/attributes")) return Response.json({ attributes: { normal: [] } });
+    if (url.includes("/contacts/attributes/normal/")) return Response.json({}, { status: 201 });
+    if (url.endsWith("/contacts")) return Response.json({}, { status: 201 });
+    throw Error("Unexpected Brevo path");
+  };
+  const handler = createSurveyHandler(() => db, env, brevo);
   const entries = [
     ["wishes", ["natur-entdecken", "fantasie"]],
     ["children_relation", "eigene-kinder"],
@@ -50,6 +59,8 @@ test("valid petition holder saves all five steps; skip updates only own answers"
   assert.equal(row.signatureId, signed.id);
   assert.equal(JSON.parse(row.wishes)[0], "natur-entdecken");
   assert.equal(JSON.parse(row.donationInterest), "nein");
+  assert.equal(calls.filter((call) => call.url.endsWith("/contacts")).length, 5);
+  assert.ok(calls.every((call) => !call.url.endsWith("/contacts") || !JSON.parse(call.opts.body).listIds.includes(6)));
   assert.equal((await handler(request(token, "wishes", null), production)).status, 200);
   [row] = await db.select().from(petitionSurveyAnswers);
   assert.equal(row.wishes, null);
@@ -81,4 +92,37 @@ test("only successful new petition entries redirect to survey; final yes links t
   assert.match(script, /answer === "ja" \? "spenden\.html" : "umfrage-danke\.html"/);
   assert.match(survey, /Frage 1 von 5/);
   assert.match(survey, /Frage überspringen/);
+});
+
+test("Brevo survey mapping uses human-readable fields and never subscribes to newsletter", async () => {
+  assert.deepEqual(surveyAttribute("children_relation", "freunde-mit-kindern"), { WSW_BEZUG_KINDER: "Freunde mit Kindern" });
+  assert.deepEqual(surveyAttribute("wishes", ["fantasie", "bewegen"]), {
+    WSW_SPIEL_WUENSCHE: "Fantasie und eigene Abenteuer | Bewegen, Klettern und Balancieren",
+  });
+  const calls = [];
+  const fetcher = async (url, opts) => {
+    calls.push({ url, opts });
+    if (url.endsWith("/contacts/attributes")) return Response.json({ attributes: { normal: [] } });
+    if (url.includes("/contacts/attributes/normal/")) return Response.json({}, { status: 201 });
+    if (url.endsWith("/contacts")) return Response.json({}, { status: 201 });
+    throw Error("Unexpected Brevo path");
+  };
+  assert.equal(await syncSurveyAnswer(secret, "anna@example.org", "children_relation", "freunde-mit-kindern", fetcher), true);
+  const save = calls.find((call) => call.url.endsWith("/contacts"));
+  assert.deepEqual(JSON.parse(save.opts.body), {
+    email: "anna@example.org", listIds: [5], updateEnabled: true,
+    attributes: { WSW_BEZUG_KINDER: "Freunde mit Kindern" },
+  });
+});
+
+test("Brevo outage does not lose database answers and returns retryable error", async (t) => {
+  const db = await database(t);
+  const [signed] = await db.insert(signatures).values({
+    email: "retry@example.org", firstName: "Anna", lastName: "Müller", isTest: false,
+  }).returning();
+  const handler = createSurveyHandler(() => db, env, async () => Response.json({}, { status: 503 }));
+  const response = await handler(request(surveyToken(signed.id, secret), "children_relation", "freunde-mit-kindern"), production);
+  assert.equal(response.status, 503);
+  const [stored] = await db.select().from(petitionSurveyAnswers);
+  assert.equal(JSON.parse(stored.childrenRelation), "freunde-mit-kindern");
 });
