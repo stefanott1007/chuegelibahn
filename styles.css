@@ -2588,7 +2588,7 @@ body[data-page="transparenz"] .metric { min-width: 0; }
 #transparency-petition-count { overflow-wrap: anywhere; }
 
 /* Clearly readable progress cards: one heading and one progress bar per goal. */
-.transparency-progress-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.transparency-progress-grid { grid-template-columns: 1fr; gap: 22px; }
 .transparency-progress-card { min-width: 0; }
 .progress-card-heading { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px 16px; }
 .transparency-progress-card .metric-source-link { margin-top: 0; }
