@@ -182,42 +182,72 @@
     });
   }
 
-  // Optional dedication, kept only in this browser for the donor's own thank-you page.
-  const personalName = document.getElementById("donation-personal-name");
-  const personalMessage = document.getElementById("donation-personal-message");
-  const donationStorageKey = "waldspiel-donation-dedication-v1";
-  if (personalName && personalMessage) {
-    try {
-      const remembered = JSON.parse(sessionStorage.getItem(donationStorageKey) || "{}");
-      personalName.value = typeof remembered.name === "string" ? remembered.name.slice(0, 80) : "";
-      personalMessage.value = typeof remembered.message === "string" ? remembered.message.slice(0, 350) : "";
-    } catch { /* Storage can be unavailable in private browsing. */ }
-    function saveDedication() {
+  // Public Chügelibahn donation wall. All user text is inserted with textContent.
+  const wallForm = document.getElementById("wall-form");
+  if (wallForm) {
+    const submit = wallForm.querySelector('[type="submit"]');
+    const error = document.getElementById("wall-error");
+    wallForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!wallForm.reportValidity()) return;
+      submit.disabled = true;
+      error.hidden = true;
       try {
-        sessionStorage.setItem(donationStorageKey, JSON.stringify({
-          name: personalName.value.trim().slice(0, 80),
-          message: personalMessage.value.trim().slice(0, 350),
-        }));
-      } catch { /* Continue without browser storage. */ }
-    }
-    personalName.addEventListener("input", saveDedication);
-    personalMessage.addEventListener("input", saveDedication);
+        const response = await fetch(wallForm.action, {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          redirect: "error",
+          body: new URLSearchParams(new FormData(wallForm)),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.message || "Bitte versuche es nochmals.");
+        window.location.assign("pinnwand.html?neu=" + encodeURIComponent(result.id));
+      } catch (reason) {
+        error.textContent = reason.message || "Das hat leider nicht geklappt.";
+        error.hidden = false;
+        submit.disabled = false;
+      }
+    });
   }
 
-  const thanksHeading = document.getElementById("donation-thanks-heading");
-  if (thanksHeading) {
-    try {
-      const remembered = JSON.parse(sessionStorage.getItem(donationStorageKey) || "{}");
-      const name = typeof remembered.name === "string" ? remembered.name.trim().slice(0, 80) : "";
-      const message = typeof remembered.message === "string" ? remembered.message.trim().slice(0, 350) : "";
-      if (name) thanksHeading.textContent = "Merci vielmal, " + name + "!";
-      if (message) {
-        document.getElementById("donation-personal-note").hidden = false;
-        document.getElementById("donation-thanks-message").textContent = "«" + message + "»";
-        document.getElementById("donation-thanks-signature").textContent = name ? "– " + name : "";
+  const wallGrid = document.getElementById("wall-messages");
+  if (wallGrid) {
+    const status = document.getElementById("wall-status");
+    const more = document.getElementById("wall-more");
+    const highlight = new URLSearchParams(location.search).get("neu");
+    let currentPage = 0;
+    async function showMessages() {
+      more.disabled = true;
+      try {
+        const response = await fetch("/api/wall?page=" + currentPage);
+        if (!response.ok) throw new Error();
+        const result = await response.json();
+        if (!Array.isArray(result.messages)) throw new Error();
+        status.textContent = currentPage === 0 && result.messages.length === 0
+          ? "Hier erscheinen bald die ersten Botschaften." : "";
+        for (const item of result.messages) {
+          const card = document.createElement("article");
+          card.className = "wall-paper wall-paper-" + ((wallGrid.childElementCount % 6) + 1);
+          if (item.id === highlight) card.classList.add("wall-paper-new");
+          const text = document.createElement("p");
+          text.className = "wall-paper-text";
+          text.textContent = "«" + item.message + "»";
+          const byline = document.createElement("p");
+          byline.className = "wall-paper-byline";
+          byline.textContent = "– " + item.name;
+          card.append(text, byline);
+          wallGrid.append(card);
+        }
+        currentPage++;
+        more.hidden = !result.hasMore;
+      } catch {
+        status.textContent = "Die Botschaften konnten gerade nicht geladen werden.";
+      } finally {
+        more.disabled = false;
       }
-      sessionStorage.removeItem(donationStorageKey);
-    } catch { /* Show the general thank-you card. */ }
+    }
+    more.addEventListener("click", showMessages);
+    showMessages();
   }
 
   function shareUrl(page) {
