@@ -106,10 +106,14 @@
           headers: { Accept: "application/json" },
           body,
         });
-        const { message } = await response.json();
+        const { message, surveyToken } = await response.json();
         if (!response.ok) {
           error.textContent = message;
           error.hidden = false;
+          return;
+        }
+        if (surveyToken && petitionMode !== "closed") {
+          location.assign("umfrage.html?token=" + encodeURIComponent(surveyToken));
           return;
         }
         document.getElementById("petition-result-message").textContent = message;
@@ -124,6 +128,150 @@
         updatePetitionForm();
       }
     });
+  }
+
+  const surveyForm = document.getElementById("survey-form");
+  if (surveyForm) {
+    const questions = [
+      {
+        key: "wishes", title: "Was wünschst du dir für Kinder in Winterthur?", multi: true,
+        options: [
+          ["naturnahe-spielorte", "Mehr naturnahe Spielmöglichkeiten"],
+          ["natur-entdecken", "Mehr Möglichkeiten, die Natur spielerisch zu entdecken"],
+          ["bewegen", "Mehr Platz zum Bewegen, Klettern und Balancieren"],
+          ["fantasie", "Mehr Raum für Fantasie und eigene Abenteuer"],
+        ],
+      },
+      {
+        key: "children_relation", title: "Welchen Bezug hast du zu Kindern?", multi: false,
+        options: [
+          ["eigene-kinder", "Ich habe eigene Kinder"],
+          ["enkelkinder", "Ich habe Enkelkinder"],
+          ["beruflich", "Ich verbringe beruflich Zeit mit Kindern"],
+          ["privat", "Ich verbringe privat Zeit mit Kindern"],
+          ["kein-direkter-bezug", "Ich habe keinen direkten Bezug zu Kindern"],
+        ],
+      },
+      {
+        key: "interests", title: "Welche Themen interessieren dich besonders?", multi: true,
+        options: [
+          ["natur-tiere", "Natur und Tiere"],
+          ["umweltschutz", "Umwelt- und Klimaschutz"],
+          ["familienausfluege", "Familienausflüge und Naturerlebnisse"],
+          ["spielideen", "Spielideen für draussen"],
+          ["winterthur", "Lokale Projekte in Winterthur"],
+        ],
+      },
+      {
+        key: "visit_interest", title: "Würdest du mit Kindern eine Chügelibahn am Walcheweiher besuchen?", multi: false,
+        options: [
+          ["ja", "Ja, sicher"],
+          ["vielleicht", "Vielleicht"],
+          ["eher-nicht", "Eher nicht"],
+          ["keine-kinder-idee-gut", "Ich habe keine Kinder, finde die Idee aber gut"],
+        ],
+      },
+      {
+        key: "donation_interest", title: "Möchtest du unsere erste Chügelibahn mit einer Spende unterstützen?", multi: false,
+        intro: "Am Walcheweiher möchten wir aus vorhandenen Baumstämmen eine Chügelibahn bauen. Dafür sammeln wir CHF 5’800. Mit deiner Spende hilfst du mit, die ersten Kugelrinnen möglich zu machen.",
+        options: [["ja", "Ja, ich möchte mithelfen"], ["nein", "Nein, danke"]],
+      },
+    ];
+    const token = new URLSearchParams(location.search).get("token");
+    const title = document.getElementById("survey-heading");
+    const hint = document.getElementById("survey-hint");
+    const options = document.getElementById("survey-options");
+    const progress = document.getElementById("survey-progress");
+    const count = document.getElementById("survey-progress-label");
+    const next = document.getElementById("survey-next");
+    const skip = document.getElementById("survey-skip");
+    const error = document.getElementById("survey-error");
+    let step = 0;
+    let sending = false;
+    const answers = {};
+    if (!token) {
+      title.textContent = "Merci für deine Unterschrift";
+      hint.textContent = "Du kannst die Petition auch ohne Umfrage unterstützen.";
+      surveyForm.hidden = true;
+      const link = document.createElement("a");
+      link.href = "umfrage-danke.html";
+      link.className = "btn";
+      link.textContent = "Weiter →";
+      document.getElementById("survey-card").append(link);
+    } else {
+      function renderStep() {
+        const question = questions[step];
+        title.textContent = question.title;
+        count.textContent = "Frage " + (step + 1) + " von " + questions.length;
+        progress.firstElementChild.style.width = ((step + 1) / questions.length * 100) + "%";
+        hint.textContent = question.intro || (question.multi ? "Mehrere Antworten möglich." : "");
+        hint.hidden = !hint.textContent;
+        options.replaceChildren();
+        for (const [value, label] of question.options) {
+          const wrap = document.createElement("label");
+          wrap.className = "survey-option";
+          const input = document.createElement("input");
+          input.type = question.multi ? "checkbox" : "radio";
+          input.name = "choice";
+          input.value = value;
+          input.checked = question.multi ? (answers[question.key] || []).includes(value) : answers[question.key] === value;
+          const span = document.createElement("span");
+          span.textContent = label;
+          wrap.append(input, span);
+          options.append(wrap);
+        }
+        next.textContent = step === 4 ? "Weiter →" : "Weiter →";
+        skip.textContent = step === 4 ? "Ohne Spende abschliessen" : "Frage überspringen";
+        error.hidden = true;
+      }
+      function answerForStep() {
+        const selections = [...options.querySelectorAll("input:checked")].map((input) => input.value);
+        return questions[step].multi ? selections : selections[0] || null;
+      }
+      async function submitStep(answer) {
+        if (sending) return;
+        sending = true;
+        next.disabled = true;
+        skip.disabled = true;
+        error.hidden = true;
+        const question = questions[step];
+        try {
+          const response = await fetch("/api/petition-survey", {
+            method: "POST", redirect: "error",
+            headers: { Accept: "application/json" },
+            body: new URLSearchParams({ token, question: question.key, answer: JSON.stringify(answer) }),
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.message || "Bitte versuche es nochmals.");
+          answers[question.key] = answer;
+          if (step === questions.length - 1) {
+            location.assign(answer === "ja" ? "spenden.html" : "umfrage-danke.html");
+            return;
+          }
+          step++;
+          renderStep();
+          window.scrollTo({ top: 0, behavior: "instant" });
+        } catch (cause) {
+          error.textContent = cause.message || "Deine Antwort konnte nicht gespeichert werden.";
+          error.hidden = false;
+        } finally {
+          sending = false;
+          next.disabled = false;
+          skip.disabled = false;
+        }
+      }
+      surveyForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        submitStep(answerForStep());
+      });
+      skip.addEventListener("click", () => submitStep(null));
+      options.addEventListener("change", (event) => {
+        if (step === 4 && event.target.matches('input[type="radio"]')) {
+          submitStep(event.target.value);
+        }
+      });
+      renderStep();
+    }
   }
 
   const newsletterForm = document.getElementById("newsletter-form");
