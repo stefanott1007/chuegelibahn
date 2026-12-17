@@ -38,32 +38,24 @@
         <section class="section">
           <div class="shell">
             <h2>Alle Zahlen auf einen Blick.</h2>
-            <div class="metric-grid">
-              <div class="metric">
-                <small>Spendenstand</small>
-                <div class="raisenow-live-frame">
-                  <iframe
-                    src="https://live.raisenow.io/nsvqs?variant=compact&amp;info=off&amp;lng=de&amp;confetti=off"
-                    title="Aktueller Spendenstand bei RaiseNow"
-                    loading="lazy"
-                    referrerpolicy="no-referrer"
-                    allow="fullscreen"
-                  ></iframe>
-                </div>
-                <a class="metric-source-link" href="https://live.raisenow.io/nsvqs?variant=compact&amp;info=off&amp;lng=de&amp;confetti=off" target="_blank" rel="noopener noreferrer">Spendenstand direkt bei RaiseNow ansehen ↗</a>
+            <div class="metric-grid transparency-progress-grid">
+              <div class="metric transparency-progress-card">
+                <div class="progress-card-heading"><small>Spendenstand</small><a class="metric-source-link" href="https://live.raisenow.io/nsvqs?variant=compact&amp;info=off&amp;lng=de&amp;confetti=off" target="_blank" rel="noopener noreferrer">Aktuellen Betrag bei RaiseNow ansehen ↗</a></div>
+                <p class="progress-card-value">Ziel: CHF 5’800</p>
+                <div class="metric-progress metric-progress-unavailable" aria-label="Spendenfortschritt: aktueller Betrag nur bei RaiseNow verfügbar"><span></span></div>
+                <p class="metric-caption">Der aktuelle Spendenbetrag ist bei RaiseNow einsehbar. Eine automatische Übernahme auf diese Seite ist noch nicht verfügbar.</p>
               </div>
-              <div class="metric">
-                <small>Petitionsstand</small><strong id="transparency-petition-count" aria-live="polite">Wird geladen …</strong>
-                <span class="metric-caption">von 20’000 angestrebten Unterschriften</span>
-              </div>
-              <div class="metric">
-                <small>Erstes Finanzierungsziel</small><strong>CHF 5’800</strong>
+              <div class="metric transparency-progress-card">
+                <small>Petitionsstand</small>
+                <p class="progress-card-value"><strong id="transparency-petition-count" aria-live="polite">Wird geladen …</strong> <span>von 20’000 Unterschriften</span></p>
+                <div class="metric-progress" id="transparency-petition-progress" role="progressbar" aria-label="Petitionsfortschritt" aria-valuemin="0" aria-valuemax="20000" aria-valuenow="0"><span></span></div>
+                <p class="metric-caption" id="transparency-petition-percentage">Aktueller Stand der Petition</p>
               </div>
             </div>
             <div class="section-head budget-heading">
               <h2>Was kostet die Chügelibahn?</h2>
             </div>
-            <p class="budget-intro compact-budget-intro">Das Budget zeigt, was wir für die ersten Arbeiten brauchen. Die tatsächlichen Kosten dokumentieren wir transparent.</p>
+            <p class="budget-intro compact-budget-intro">Das Budget zeigt, was wir für die ersten Arbeiten brauchen. Die tatsächlichen Kosten dokumentieren wir transparent. Die angesetzten Zahlungsgebühren entsprechen 2,5 % bei CHF 5’800 an TWINT-Spenden; bei CHF 4’500 wären es CHF 112.50.</p>
             <div class="budget-table">
               <table>
                 <thead>
@@ -86,8 +78,8 @@
                     <td>CHF 200</td>
                   </tr>
                   <tr>
-                    <td>RaiseNow-/TWINT- und weitere Zahlungsgebühren (Budgetannahme)</td>
-                    <td>CHF 150</td>
+                    <td>RaiseNow-/TWINT-Zahlungsgebühren (2,5 % bei CHF 5’800 TWINT-Spenden)</td>
+                    <td>CHF 145</td>
                   </tr>
                   <tr>
                     <td>Mögliche Bankkontospesen und Überweisungsgebühren</td>
@@ -99,7 +91,7 @@
                   </tr>
                   <tr>
                     <td>Reserve</td>
-                    <td>CHF 50</td>
+                    <td>CHF 55</td>
                   </tr>
                   <tr>
                     <td class="budget-total">Erstes Ziel</td>
