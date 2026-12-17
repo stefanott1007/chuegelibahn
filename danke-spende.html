@@ -13,15 +13,15 @@
 <header class="nav"><div class="shell nav-inner"><a class="logo" href="index.html">WALDSPIEL <span class="brand-location">WINTI.</span></a><button id="menu" class="mobile-menu" aria-controls="navlinks" aria-expanded="false">☰ Menü</button><nav class="navlinks" id="navlinks" aria-label="Hauptnavigation"><a href="index.html">Das Projekt</a><a href="pinnwand.html">Pinnwand</a></nav></div></header>
 <main class="wall-entry-wrap">
   <div class="shell wall-entry-grid">
-    <div class="wall-entry-intro"><div class="tag">Waldspiel Winti</div><h1>Danke für deine Unterstützung!</h1><p>Mit dir kommt die Chügelibahn am Walcheweiher ein Stück näher.</p><div class="wall-doodles" aria-hidden="true">✳ &nbsp; ✿ &nbsp; ● &nbsp; ✦</div></div>
+    <div class="wall-entry-intro"><h1>Danke für deine Unterstützung</h1><p>Mit dir kommt die Chügelibahn am Walcheweiher ein Stück näher.</p></div>
     <section class="form-card wall-entry-form" aria-labelledby="wall-entry-heading">
       <h2 id="wall-entry-heading">Möchtest du noch eine Botschaft für die Pinnwand hinterlassen?</h2>
-      <p>Deine Worte werden zusammen mit den anderen Botschaften öffentlich auf unserer Pinnwand angezeigt. Das ist freiwillig.</p>
+      <p>Deine Worte werden zusammen mit den anderen Botschaften öffentlich auf unserer Pinnwand angezeigt.</p>
       <form id="wall-form" action="/api/wall" method="post">
         <input type="hidden" name="flow" value="spende-erfolgreich">
         <div hidden aria-hidden="true"><label for="wall-website">Website</label><input id="wall-website" name="website" tabindex="-1" autocomplete="off"></div>
-        <div class="field"><label for="wall-name">Dein Name (freiwillig)</label><input id="wall-name" name="name" maxlength="80" autocomplete="given-name" placeholder="Dein Vorname oder Wunschname"></div>
-        <div class="field"><label for="wall-message">Deine Botschaft</label><textarea id="wall-message" name="message" maxlength="350" minlength="2" rows="4" required placeholder="Ein paar Worte zur Chügelibahn …"></textarea></div>
+        <div class="field"><label for="wall-name">Dein Name</label><input id="wall-name" name="name" maxlength="80" autocomplete="given-name" placeholder="Dein Vorname oder Wunschname"></div>
+        <div class="field"><label for="wall-message">Deine Botschaft</label><textarea id="wall-message" name="message" maxlength="350" minlength="2" rows="4" required placeholder="Was möchtest du zur Chügelibahn sagen?"></textarea></div>
         <div class="checkline"><input type="checkbox" id="wall-anonymous" name="anonymous" value="yes"><label for="wall-anonymous">Meine Botschaft anonym veröffentlichen</label></div>
         <div class="checkline"><input type="checkbox" id="wall-publish" name="publish" value="yes" required><label for="wall-publish">Ich bin einverstanden, dass meine Botschaft und mein gewählter Name öffentlich angezeigt werden.</label></div>
         <button class="btn full" type="submit">Botschaft auf die Pinnwand hängen ↗</button>
@@ -30,7 +30,6 @@
       <a href="pinnwand.html" class="wall-skip">Ohne Botschaft zur Pinnwand →</a>
     </section>
   </div>
-  <p class="smallprint wall-note shell">Die Pinnwand ist öffentlich. Gib bitte keine persönlichen Kontaktdaten in deiner Botschaft an. Die Zahlungsbestätigung erhältst du von RaiseNow.</p>
 </main>
 <footer class="footer"><div class="shell footer-grid"><div><strong>Waldspiel Winti</strong><p>Für mehr Abenteuer draussen.</p></div><div><a href="datenschutz.html">Datenschutz</a><a href="impressum.html">Impressum</a></div></div></footer>
 </body></html>
