@@ -189,16 +189,9 @@
     let step = 0;
     let sending = false;
     const answers = {};
-    if (!token) {
-      title.textContent = "Merci für deine Unterschrift";
-      hint.textContent = "Du kannst die Petition auch ohne Umfrage unterstützen.";
-      surveyForm.hidden = true;
-      const link = document.createElement("a");
-      link.href = "umfrage-danke.html";
-      link.className = "btn";
-      link.textContent = "Weiter →";
-      document.getElementById("survey-card").append(link);
-    } else {
+    // A direct link opens the same interactive survey without storing answers.
+    // A signed link from a fresh petition submission enables server-side saving.
+    {
       function renderStep() {
         const question = questions[step];
         title.textContent = question.title;
@@ -236,13 +229,15 @@
         error.hidden = true;
         const question = questions[step];
         try {
-          const response = await fetch("/api/petition-survey", {
-            method: "POST", redirect: "error",
-            headers: { Accept: "application/json" },
-            body: new URLSearchParams({ token, question: question.key, answer: JSON.stringify(answer) }),
-          });
-          const data = await response.json();
-          if (!response.ok) throw new Error(data.message || "Bitte versuche es nochmals.");
+          if (token) {
+            const response = await fetch("/api/petition-survey", {
+              method: "POST", redirect: "error",
+              headers: { Accept: "application/json" },
+              body: new URLSearchParams({ token, question: question.key, answer: JSON.stringify(answer) }),
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.message || "Bitte versuche es nochmals.");
+          }
           answers[question.key] = answer;
           if (step === questions.length - 1) {
             location.assign(answer === "ja" ? "spenden.html" : "umfrage-danke.html");
