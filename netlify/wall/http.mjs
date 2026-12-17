@@ -1,63 +1,161 @@
-import { createHash } from "node:crypto";
-import { and, desc, eq, lt, sql } from "drizzle-orm";
-import { donationWallMessages, rateBuckets } from "../../db/schema.ts";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { and, count, desc, eq, sql } from "drizzle-orm";
+import { donationWallLikes, donationWallMessages, rateBuckets } from "../../db/schema.ts";
 
-const noStore = { "cache-control": "no-store", "x-content-type-options": "nosniff" };
-const limit = 80;
-
-function response(status, data, headers = {}) {
-  return Response.json(data, { status, headers: { ...noStore, ...headers } });
+const baseHeaders = { "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer" };
+const pageSize = 18;
+const tones = new Set(["sunny", "mint", "peach", "sky", "lilac", "cream"]);
+const fonts = new Set(["hand", "marker", "serif"]);
+const isUuid = (v) => typeof v === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+const hash = (v) => createHash("sha256").update(v).digest("hex");
+const reply = (status, data, headers = {}) => Response.json(data, { status, headers: { ...baseHeaders, ...headers } });
+function cleanText(value, max) {
+  if (typeof value !== "string") return null;
+  const normalized = value.replace(/\r\n?/g, "\n").trim().normalize("NFC");
+  if (normalized.length > max || /[\u0000-\u0009\u000B-\u001F\u007F<>]/u.test(normalized)) return null;
+  return normalized;
 }
-function validString(value, max) {
-  return typeof value === "string" && value.length <= max && !/[\p{Cc}<>]/u.test(value);
+function validContent(fields) {
+  const message = cleanText(fields.get("message"), 350);
+  const name = cleanText(fields.get("name") ?? "", 80);
+  const anonymous = fields.get("anonymous") === "yes";
+  const noteStyle = fields.get("style") || "mint";
+  const fontStyle = fields.get("font") || "hand";
+  if (!message || message.length < 2 || name === null ||
+      ![null, "yes"].includes(fields.get("anonymous")) || !tones.has(noteStyle) || !fonts.has(fontStyle)) return null;
+  return { displayName: anonymous ? null : name || null, anonymous, message, noteStyle, fontStyle };
 }
-
+async function limited(db, context, category, maximum) {
+  const now = Date.now();
+  const bucket = new Date(Math.floor(now / 600000) * 600000);
+  const fingerprint = hash("donation-wall:" + category + ":" + bucket.toISOString() + ":" + (context.ip || "unknown"));
+  const [row] = await db.insert(rateBuckets).values({ bucket, fingerprint }).onConflictDoUpdate({
+    target: [rateBuckets.bucket, rateBuckets.fingerprint], set: { attempts: sql.raw('"attempts" + 1') },
+  }).returning({ attempts: rateBuckets.attempts });
+  return row.attempts <= maximum;
+}
 export function createWallHandler(getDatabase) {
   return async function handleWall(request, context) {
     try {
-      if (request.method === "GET") {
-        const page = Number(new URL(request.url).searchParams.get("page") || "0");
-        if (!Number.isSafeInteger(page) || page < 0 || page > 100) return response(400, { message: "Ungültige Seite." });
-        const rows = await getDatabase().select({
-          id: donationWallMessages.id,
-          name: donationWallMessages.displayName,
-          message: donationWallMessages.message,
-          anonymous: donationWallMessages.anonymous,
-          createdAt: donationWallMessages.createdAt,
-        }).from(donationWallMessages).orderBy(desc(donationWallMessages.createdAt), desc(donationWallMessages.id)).limit(limit + 1).offset(page * limit);
-        return response(200, { messages: rows.slice(0, limit).map((row) => ({
-          id: row.id, name: row.anonymous ? "Anonym" : row.name || "Anonym",
-          message: row.message, createdAt: row.createdAt,
-        })), hasMore: rows.length > limit });
-      }
-      if (request.method !== "POST") return new Response(null, { status: 405, headers: { ...noStore, allow: "GET, POST" } });
-      if (context.deploy?.context !== "production" || !context.deploy?.published) return response(503, { message: "Die Pinnwand ist noch nicht freigeschaltet." });
       const url = new URL(request.url);
-      if (request.headers.get("origin") !== url.origin || request.headers.get("content-type")?.split(";", 1)[0] !== "application/x-www-form-urlencoded") return response(403, { message: "Bitte verwende das Formular auf unserer Website." });
+      if (request.method === "GET") {
+        const raw = url.searchParams.get("page") || "0";
+        if (!/^(0|[1-9]\d{0,2})$/.test(raw) || Number(raw) > 100) return reply(400, { message: "Ungültige Seite." });
+        const page = Number(raw), db = getDatabase();
+        const [rows, [total]] = await Promise.all([
+          db.select({
+            id: donationWallMessages.id, name: donationWallMessages.displayName,
+            message: donationWallMessages.message, anonymous: donationWallMessages.anonymous,
+            noteStyle: donationWallMessages.noteStyle, fontStyle: donationWallMessages.fontStyle,
+            hearts: donationWallMessages.heartCount, editedAt: donationWallMessages.editedAt,
+            createdAt: donationWallMessages.createdAt,
+          }).from(donationWallMessages).orderBy(desc(donationWallMessages.createdAt), desc(donationWallMessages.id))
+            .limit(pageSize + 1).offset(page * pageSize),
+          db.select({ total: count() }).from(donationWallMessages),
+        ]);
+        return reply(200, {
+          messages: rows.slice(0, pageSize).map((row) => ({
+            id: row.id, name: row.anonymous ? "Anonym" : row.name || "Anonym",
+            message: row.message, noteStyle: row.noteStyle, fontStyle: row.fontStyle,
+            hearts: row.hearts, createdAt: row.createdAt, editedAt: row.editedAt,
+          })),
+          total: Number(total.total), hasMore: rows.length > pageSize,
+        }, url.searchParams.get("fresh") === "1" ? {} :
+          { "Netlify-CDN-Cache-Control": "public, max-age=60, stale-while-revalidate=30" });
+      }
+
+      if (request.method !== "POST")
+        return new Response(null, { status: 405, headers: { ...baseHeaders, allow: "GET, POST" } });
+      if (context.deploy?.context !== "production" || !context.deploy?.published)
+        return reply(503, { message: "Die Pinnwand ist noch nicht freigeschaltet." });
+      if (request.headers.get("origin") !== url.origin ||
+          request.headers.get("content-type")?.split(";", 1)[0] !== "application/x-www-form-urlencoded")
+        return reply(403, { message: "Bitte verwende das Formular auf unserer Website." });
       const raw = await request.text();
-      if (raw.length > 1500) return response(400, { message: "Die Botschaft ist zu lang." });
+      if (raw.length > 2100) return reply(400, { message: "Die Anfrage ist zu lang." });
       const fields = new URLSearchParams(raw);
-      if ([...fields.keys()].some((key) => !["name", "message", "anonymous", "publish", "website", "flow"].includes(key) || fields.getAll(key).length !== 1)) return response(400, { message: "Ungültige Angaben." });
-      if (fields.get("website")) return response(200, { ok: true });
-      if (fields.get("publish") !== "yes" || fields.get("flow") !== "spende-erfolgreich") return response(400, { message: "Bitte bestätige die öffentliche Veröffentlichung." });
-      const message = (fields.get("message") || "").trim().normalize("NFC");
-      const name = (fields.get("name") || "").trim().normalize("NFC");
-      const anonymous = fields.get("anonymous") === "yes";
-      if (!validString(message, 350) || message.length < 2 || !validString(name, 80) || ![null, "yes"].includes(fields.get("anonymous"))) return response(400, { message: "Bitte überprüfe deine Botschaft." });
+      if ([...fields.keys()].some((key) => fields.getAll(key).length !== 1))
+        return reply(400, { message: "Ungültige Angaben." });
+      const action = fields.get("action") || "create";
+      const allowed = action === "create"
+        ? ["action", "name", "message", "anonymous", "publish", "website", "flow", "style", "font"]
+        : action === "edit" ? ["action", "id", "token", "name", "message", "anonymous", "style", "font"]
+        : ["action", "id", "voter"];
+      if (!["create", "edit", "heart", "unheart"].includes(action) ||
+          [...fields.keys()].some((key) => !allowed.includes(key)))
+        return reply(400, { message: "Ungültige Angaben." });
       const db = getDatabase();
-      const now = Date.now(), bucket = new Date(Math.floor(now / 600000) * 600000);
-      const hash = createHash("sha256").update("donation-wall:"+bucket.toISOString()+":"+(context.ip || "unknown")).digest("hex");
-      const [rate] = await db.insert(rateBuckets).values({ bucket, fingerprint: hash }).onConflictDoUpdate({
-        target: [rateBuckets.bucket, rateBuckets.fingerprint], set: { attempts: sql`${rateBuckets.attempts} + 1` },
-      }).returning({ attempts: rateBuckets.attempts });
-      if (rate.attempts > 2) return response(429, { message: "Bitte versuche es später nochmals." });
-      const [saved] = await db.insert(donationWallMessages).values({
-        displayName: anonymous ? null : name || null, anonymous, message,
-      }).returning({ id: donationWallMessages.id });
-      return response(201, { ok: true, id: saved.id });
+
+      if (action === "create") {
+        if (fields.get("website")) return reply(200, { ok: true });
+        if (fields.get("publish") !== "yes" || fields.get("flow") !== "spende-erfolgreich")
+          return reply(400, { message: "Bitte bestätige die öffentliche Veröffentlichung." });
+        const content = validContent(fields);
+        if (!content) return reply(400, { message: "Bitte überprüfe deine Botschaft." });
+        if (!await limited(db, context, "create", 2))
+          return reply(429, { message: "Bitte versuche es später nochmals." });
+        const editToken = randomBytes(32).toString("hex");
+        const [saved] = await db.insert(donationWallMessages).values({
+          ...content, editTokenHash: hash(editToken),
+        }).returning({ id: donationWallMessages.id });
+        return reply(201, { ok: true, id: saved.id, editToken });
+      }
+
+      const id = fields.get("id");
+      if (!isUuid(id)) return reply(400, { message: "Ungültige Botschaft." });
+      if (action === "edit") {
+        const token = fields.get("token");
+        const content = validContent(fields);
+        if (!token || !/^[0-9a-f]{64}$/.test(token) || !content)
+          return reply(400, { message: "Bitte überprüfe deine Angaben." });
+        if (!await limited(db, context, "edit", 8))
+          return reply(429, { message: "Zu viele Änderungen. Bitte versuche es später nochmals." });
+        const [original] = await db.select({ editTokenHash: donationWallMessages.editTokenHash })
+          .from(donationWallMessages).where(eq(donationWallMessages.id, id));
+        if (!original?.editTokenHash ||
+            !timingSafeEqual(Buffer.from(original.editTokenHash, "hex"), Buffer.from(hash(token), "hex")))
+          return reply(403, { message: "Dieser Bearbeitungslink ist nicht gültig." });
+        const [updated] = await db.update(donationWallMessages)
+          .set({ ...content, editedAt: new Date() })
+          .where(and(eq(donationWallMessages.id, id), eq(donationWallMessages.editTokenHash, hash(token))))
+          .returning({ id: donationWallMessages.id });
+        return updated ? reply(200, { ok: true, id: updated.id }) : reply(409, { message: "Bitte lade die Seite neu." });
+      }
+
+      const voter = fields.get("voter");
+      if (!isUuid(voter)) return reply(400, { message: "Ungültige Herz-Reaktion." });
+      if (!await limited(db, context, "hearts", 25))
+        return reply(429, { message: "Bitte versuche es später nochmals." });
+      const voterHash = hash(voter);
+      const hearts = await db.transaction(async (tx) => {
+        const [exists] = await tx.select({ id: donationWallMessages.id })
+          .from(donationWallMessages).where(eq(donationWallMessages.id, id));
+        if (!exists) return null;
+        let changed;
+        if (action === "heart") {
+          const inserted = await tx.insert(donationWallLikes).values({ messageId: id, voterHash })
+            .onConflictDoNothing().returning({ messageId: donationWallLikes.messageId });
+          changed = inserted.length > 0;
+        } else {
+          const removed = await tx.delete(donationWallLikes).where(and(
+            eq(donationWallLikes.messageId, id), eq(donationWallLikes.voterHash, voterHash),
+          )).returning({ messageId: donationWallLikes.messageId });
+          changed = removed.length > 0;
+        }
+        const [row] = changed
+          ? await tx.update(donationWallMessages).set({
+            heartCount: action === "heart"
+              ? sql.raw('"heart_count" + 1')
+              : sql.raw('greatest(0, "heart_count" - 1)'),
+          }).where(eq(donationWallMessages.id, id)).returning({ hearts: donationWallMessages.heartCount })
+          : await tx.select({ hearts: donationWallMessages.heartCount })
+            .from(donationWallMessages).where(eq(donationWallMessages.id, id));
+        return row.hearts;
+      });
+      return hearts === null ? reply(404, { message: "Botschaft nicht gefunden." }) : reply(200, { ok: true, hearts });
     } catch {
-      console.error("Donation wall: request failed");
-      return response(503, { message: "Die Pinnwand ist vorübergehend nicht erreichbar." });
+      console.error("Community wall: request failed");
+      return reply(503, { message: "Die Pinnwand ist vorübergehend nicht erreichbar." });
     }
   };
 }

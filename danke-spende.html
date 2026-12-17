@@ -8,6 +8,7 @@
   <title>Deine Botschaft – Waldspiel Winti</title>
   <link rel="stylesheet" href="styles.css" />
   <script src="script.js" defer></script>
+  <script src="wall-ui.js" defer></script>
 </head>
 <body data-page="danke-spende">
 <header class="nav"><div class="shell nav-inner"><a class="logo" href="index.html">WALDSPIEL <span class="brand-location">WINTI.</span></a><button id="menu" class="mobile-menu" aria-controls="navlinks" aria-expanded="false">☰ Menü</button><nav class="navlinks" id="navlinks" aria-label="Hauptnavigation"><a href="index.html">Das Projekt</a><a href="pinnwand.html">Pinnwand</a></nav></div></header>
@@ -22,6 +23,27 @@
         <div hidden aria-hidden="true"><label for="wall-website">Website</label><input id="wall-website" name="website" tabindex="-1" autocomplete="off"></div>
         <div class="field"><label for="wall-name">Dein Name</label><input id="wall-name" name="name" maxlength="80" autocomplete="given-name" placeholder="Dein Vorname oder Wunschname"></div>
         <div class="field"><label for="wall-message">Deine Botschaft</label><textarea id="wall-message" name="message" maxlength="350" minlength="2" rows="4" required placeholder="Was möchtest du zur Chügelibahn sagen?"></textarea></div>
+
+        <fieldset class="wall-style-field"><legend>Welche Farbe darf dein Zettel haben?</legend>
+          <div class="wall-style-choices">
+            <label class="wall-color-choice wall-tone-mint"><input type="radio" name="style" value="mint" checked><span>Grün</span></label>
+            <label class="wall-color-choice wall-tone-sunny"><input type="radio" name="style" value="sunny"><span>Gelb</span></label>
+            <label class="wall-color-choice wall-tone-peach"><input type="radio" name="style" value="peach"><span>Apricot</span></label>
+            <label class="wall-color-choice wall-tone-sky"><input type="radio" name="style" value="sky"><span>Blau</span></label>
+            <label class="wall-color-choice wall-tone-lilac"><input type="radio" name="style" value="lilac"><span>Flieder</span></label>
+            <label class="wall-color-choice wall-tone-cream"><input type="radio" name="style" value="cream"><span>Natur</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="wall-style-field"><legend>Und wie soll deine Schrift aussehen?</legend><div class="wall-font-choices">
+          <label><input type="radio" name="font" value="hand" checked> Handschrift</label>
+          <label><input type="radio" name="font" value="marker"> Frech &amp; fett</label>
+          <label><input type="radio" name="font" value="serif"> Klassisch</label>
+        </div></fieldset>
+        <div class="wall-note-preview wall-tone-mint wall-letter-hand" id="wall-entry-preview" aria-label="Vorschau deiner Botschaft">
+          <span class="wall-preview-label">So könnte dein Zettel aussehen</span>
+          <p id="wall-entry-preview-text">Ich freue mich auf die Chügelibahn!</p>
+        </div>
+        <p class="smallprint wall-edit-explain">Nach dem Veröffentlichen bekommst du einen persönlichen Link, mit dem du deine Botschaft später bearbeiten kannst.</p>
         <div class="checkline"><input type="checkbox" id="wall-anonymous" name="anonymous" value="yes"><label for="wall-anonymous">Meine Botschaft anonym veröffentlichen</label></div>
         <div class="checkline"><input type="checkbox" id="wall-publish" name="publish" value="yes" required><label for="wall-publish">Ich bin einverstanden, dass meine Botschaft und mein gewählter Name öffentlich angezeigt werden.</label></div>
         <button class="btn full" type="submit">Botschaft auf die Pinnwand hängen ↗</button>

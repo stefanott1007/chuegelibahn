@@ -15,10 +15,28 @@ test("personal message is requested after the payment, not before it", async () 
 test("public wall outputs user messages as text, not HTML", async () => {
  const wall = await readFile(new URL("../pinnwand.html", import.meta.url), "utf8");
  const script = await readFile(new URL("../script.js", import.meta.url), "utf8");
- assert.match(wall, /Danke für deine Unterstützung<\/h1>/);
- assert.match(wall, /Auf WhatsApp teilen/);
- assert.doesNotMatch(wall, /Chügelibahn unterstützen/);
+ const ui = await readFile(new URL("../wall-ui.js", import.meta.url), "utf8");
+ assert.match(wall, /Eure Worte/);
+ assert.match(wall, /Pinnwand teilen/);
  assert.match(wall, /id="wall-messages"/);
- assert.match(script, /text\.textContent =/);
- assert.match(script, /byline\.textContent =/);
+ assert.match(wall, /id="wall-edit-dialog"/);
+ assert.match(ui, /noteText\.textContent =/);
+ assert.match(ui, /byline = element\("span"/);
+ assert.doesNotMatch(script, /id="wall-messages"/);
+});
+
+test("community wall supports private edit links, colors and accessible hearts", async () => {
+ const ui = await readFile(new URL("../wall-ui.js", import.meta.url), "utf8");
+ const entry = await readFile(new URL("../danke-spende.html", import.meta.url), "utf8");
+ const api = await readFile(new URL("../netlify/wall/http.mjs", import.meta.url), "utf8");
+ const migration = await readFile(new URL("../netlify/database/migrations/20261217143000_community_wall/migration.sql", import.meta.url), "utf8");
+ assert.match(entry, /name="style"/);
+ assert.match(entry, /name="font"/);
+ assert.match(ui, /aria-pressed/);
+ assert.match(ui, /#edit=/);
+ assert.match(ui, /crypto\.randomUUID/);
+ assert.match(api, /timingSafeEqual/);
+ assert.match(api, /randomBytes\(32\)/);
+ assert.match(api, /onConflictDoNothing/);
+ assert.match(migration, /PRIMARY KEY \(message_id, voter_hash\)/);
 });

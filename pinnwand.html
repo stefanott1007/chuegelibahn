@@ -1,5 +1,68 @@
 <!doctype html>
-<html lang="de-CH"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8f7f0"><title>Unsere Dankes-Pinnwand – Waldspiel Winti</title><link rel="stylesheet" href="styles.css"><script src="script.js" defer></script></head>
-<body data-page="pinnwand"><header class="nav"><div class="shell nav-inner"><a class="logo" href="index.html">WALDSPIEL <span class="brand-location">WINTI.</span></a><button class="mobile-menu" id="menu" aria-controls="navlinks" aria-expanded="false">☰ Menü</button><nav class="navlinks" id="navlinks" aria-label="Hauptnavigation"><a href="index.html">Das Projekt</a><a href="spenden.html">Spenden</a><a href="pinnwand.html" aria-current="page">Pinnwand</a></nav></div></header>
-<main class="thanks-page"><div class="shell wall-wrap"><div class="wall-heading"><h1>Danke für deine Unterstützung</h1></div><p id="wall-status" class="wall-status" role="status"></p><div id="wall-messages" class="wall-grid" aria-label="Botschaften unserer Unterstützerinnen und Unterstützer"></div><div class="wall-actions"><button type="button" id="wall-more" class="btn light" hidden>Weitere Botschaften anzeigen</button><a href="https://wa.me/?text=Schau%20dir%20die%20Ch%C3%BCgelibahn-Idee%20f%C3%BCr%20Winterthur%20an%3A%20https%3A%2F%2Fwaldspielwinti.ch%2F" class="btn" target="_blank" rel="noopener noreferrer">Auf WhatsApp teilen ↗</a></div></div></main>
-<footer class="footer"><div class="shell footer-grid"><div><strong>Waldspiel Winti</strong><p>Für mehr Abenteuer draussen.</p></div><div><a href="datenschutz.html">Datenschutz</a><a href="impressum.html">Impressum</a></div></div></footer></body></html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#f8f7f0" />
+  <meta name="description" content="Persönliche Botschaften aus der Waldspiel-Winti-Community. Entdecke, was andere zur Chügelibahn sagen." />
+  <title>Unsere Pinnwand – Waldspiel Winti</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="script.js" defer></script>
+  <script src="wall-ui.js" defer></script>
+</head>
+<body data-page="pinnwand">
+<header class="nav"><div class="shell nav-inner">
+  <a class="logo" href="index.html">WALDSPIEL <span class="brand-location">WINTI.</span></a>
+  <button class="mobile-menu" id="menu" aria-controls="navlinks" aria-expanded="false">☰ Menü</button>
+  <nav class="navlinks" id="navlinks" aria-label="Hauptnavigation">
+    <a href="index.html">Das Projekt</a><a href="spenden.html">Spenden</a>
+    <a href="pinnwand.html" class="active" aria-current="page">Pinnwand</a>
+    <a href="transparenz.html">Transparenz</a>
+  </nav>
+</div></header>
+<main class="thanks-page community-wall">
+  <section class="community-hero">
+    <div class="shell community-hero-inner">
+      <div>
+        <span class="eyebrow">WINTI MACHT MIT · EURE PINNWAND</span>
+        <h1>Eure Worte.<br><em>Unser Antrieb.</em></h1>
+        <p>Hier hängen die Gedanken von Menschen, die unsere Chügelibahn unterstützen. Jede Botschaft macht unsere Idee ein Stück lebendiger. 💚</p>
+        <div class="wall-community-pill" id="wall-total" aria-live="polite">Botschaften aus unserer Community</div>
+      </div>
+      <div class="community-track-art" aria-hidden="true"><div class="community-track"></div><div class="community-ball"></div><span class="community-leaf leaf-one">✳</span><span class="community-leaf leaf-two">✦</span></div>
+    </div>
+  </section>
+  <section class="shell wall-wrap community-messages-section">
+    <div class="wall-board-heading"><div><span class="eyebrow">VON WINTI. FÜR WINTI.</span><h2>So viele schöne Gedanken.</h2></div><p>Lies dich durch die Zettel, verteile ein Herz und lass dich von den anderen inspirieren.</p></div>
+    <p id="wall-status" class="wall-status" role="status">Botschaften werden geladen …</p>
+    <div id="wall-empty" class="wall-empty" hidden>
+      <span class="wall-empty-icon" aria-hidden="true">🌱</span>
+      <h3>Jede grosse Idee fängt klein an.</h3>
+      <p>Hier entsteht unsere gemeinsame Pinnwand. Wir freuen uns auf die ersten persönlichen Botschaften.</p>
+      <p class="wall-empty-signature">Stefan · Verein Waldspiel Winti</p>
+      <a class="btn" href="spenden.html">Chügelibahn unterstützen ↗</a>
+    </div>
+    <div id="wall-messages" class="wall-grid" aria-label="Persönliche Botschaften unserer Community"></div>
+    <div class="wall-actions">
+      <button type="button" id="wall-more" class="btn light" hidden>Mehr Botschaften entdecken ↓</button>
+      <a href="https://wa.me/?text=Schau%20dir%20die%20Ch%C3%BCgelibahn-Idee%20f%C3%BCr%20Winterthur%20an%3A%20https%3A%2F%2Fwaldspielwinti.ch%2Fpinnwand.html" class="btn" target="_blank" rel="noopener noreferrer">Pinnwand teilen ↗</a>
+    </div>
+    <div class="wall-board-invite"><span aria-hidden="true">♥</span><div><strong>Auch du kannst etwas ins Rollen bringen.</strong><p>Unterstütze unsere Chügelibahn und hinterlasse nach deiner Spende deine persönliche Botschaft.</p></div><a href="spenden.html" class="btn">Jetzt mithelfen ↗</a></div>
+  </section>
+</main>
+<dialog id="wall-edit-dialog" class="wall-edit-dialog" aria-labelledby="wall-edit-heading">
+  <form id="wall-edit-form">
+    <div class="wall-edit-top"><h2 id="wall-edit-heading">Deine Botschaft bearbeiten ✎</h2><button type="button" id="wall-edit-close" class="wall-edit-close" aria-label="Schliessen">×</button></div>
+    <p class="smallprint">Du kannst deinen Zettel jederzeit korrigieren. Speichere den persönlichen Bearbeitungslink gut auf.</p>
+    <div class="field"><label for="wall-edit-name">Dein Name</label><input id="wall-edit-name" name="name" maxlength="80"></div>
+    <div class="field"><label for="wall-edit-message">Deine Botschaft</label><textarea id="wall-edit-message" name="message" maxlength="350" minlength="2" rows="5" required></textarea></div>
+    <label class="wall-checkline"><input id="wall-edit-anonymous" name="anonymous" type="checkbox" value="yes"> Anonym anzeigen</label>
+    <div class="wall-edit-options"><div class="field"><label for="wall-edit-style">Zettelfarbe</label><select id="wall-edit-style" name="style"><option value="mint">Lindengrün</option><option value="sunny">Sonnengelb</option><option value="peach">Apricot</option><option value="sky">Himmelblau</option><option value="lilac">Flieder</option><option value="cream">Naturpapier</option></select></div>
+    <div class="field"><label for="wall-edit-font">Schriftstil</label><select id="wall-edit-font" name="font"><option value="hand">Handschrift</option><option value="marker">Frech &amp; fett</option><option value="serif">Klassisch</option></select></div></div>
+    <p id="wall-edit-error" role="alert" class="smallprint" hidden></p>
+    <div class="wall-edit-actions"><button type="submit" class="btn">Änderungen speichern ✓</button><button type="button" id="wall-copy-edit" class="btn light">Bearbeitungslink kopieren</button></div>
+  </form>
+</dialog>
+<footer class="footer"><div class="shell footer-grid"><div><strong class="footer-project-line">Ein Projekt aus Winterthur – für Kinder.</strong><p class="footer-description">Für kleine Abenteuer draussen. Die Chügelibahn ist unser erstes Projekt.</p><small class="footer-note">© 2026 · Verein Waldspiel Winti</small></div>
+<div><div><a href="index.html">Das Projekt</a><a href="petition.html">Petition</a><a href="spenden.html">Spenden</a><a href="transparenz.html">Transparenz</a><a href="newsletter.html">Newsletter</a><a href="ueber-uns.html">Über uns</a></div><div class="footer-legal"><a href="datenschutz.html">Datenschutz</a><a href="impressum.html">Impressum</a></div></div></div></footer>
+</body></html>

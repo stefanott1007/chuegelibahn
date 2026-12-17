@@ -84,8 +84,19 @@ export const donationWallMessages = pgTable("donation_wall_messages", {
   displayName: text("display_name"),
   message: text().notNull(),
   anonymous: boolean().default(false).notNull(),
+  noteStyle: text("note_style"),
+  fontStyle: text("font_style"),
+  editTokenHash: text("edit_token_hash"),
+  heartCount: integer("heart_count").default(0).notNull(),
+  editedAt: timestamp("edited_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 }, (table) => [index("donation_wall_messages_created").on(table.createdAt)]);
+
+export const donationWallLikes = pgTable("donation_wall_likes", {
+  messageId: uuid("message_id").notNull().references(() => donationWallMessages.id, { onDelete: "cascade" }),
+  voterHash: text("voter_hash").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [primaryKey({ columns: [table.messageId, table.voterHash] })]);
 
 export const petitionSurveyAnswers = pgTable("petition_survey_answers", {
   signatureId: uuid("signature_id").primaryKey().references(() => signatures.id, { onDelete: "cascade" }),

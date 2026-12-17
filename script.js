@@ -349,73 +349,7 @@
     });
   }
 
-  // Public Chügelibahn donation wall. All user text is inserted with textContent.
-  const wallForm = document.getElementById("wall-form");
-  if (wallForm) {
-    const submit = wallForm.querySelector('[type="submit"]');
-    const error = document.getElementById("wall-error");
-    wallForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      if (!wallForm.reportValidity()) return;
-      submit.disabled = true;
-      error.hidden = true;
-      try {
-        const response = await fetch(wallForm.action, {
-          method: "POST",
-          headers: { Accept: "application/json" },
-          redirect: "error",
-          body: new URLSearchParams(new FormData(wallForm)),
-        });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.message || "Bitte versuche es nochmals.");
-        window.location.assign("pinnwand.html?neu=" + encodeURIComponent(result.id));
-      } catch (reason) {
-        error.textContent = reason.message || "Das hat leider nicht geklappt.";
-        error.hidden = false;
-        submit.disabled = false;
-      }
-    });
-  }
-
-  const wallGrid = document.getElementById("wall-messages");
-  if (wallGrid) {
-    const status = document.getElementById("wall-status");
-    const more = document.getElementById("wall-more");
-    const highlight = new URLSearchParams(location.search).get("neu");
-    let currentPage = 0;
-    async function showMessages() {
-      more.disabled = true;
-      try {
-        const response = await fetch("/api/wall?page=" + currentPage);
-        if (!response.ok) throw new Error();
-        const result = await response.json();
-        if (!Array.isArray(result.messages)) throw new Error();
-        status.textContent = currentPage === 0 && result.messages.length === 0
-          ? "Hier erscheinen bald die ersten Botschaften." : "";
-        for (const item of result.messages) {
-          const card = document.createElement("article");
-          card.className = "wall-paper wall-paper-" + ((wallGrid.childElementCount % 6) + 1);
-          if (item.id === highlight) card.classList.add("wall-paper-new");
-          const text = document.createElement("p");
-          text.className = "wall-paper-text";
-          text.textContent = "«" + item.message + "»";
-          const byline = document.createElement("p");
-          byline.className = "wall-paper-byline";
-          byline.textContent = "– " + item.name;
-          card.append(text, byline);
-          wallGrid.append(card);
-        }
-        currentPage++;
-        more.hidden = !result.hasMore;
-      } catch {
-        status.textContent = "Die Botschaften konnten gerade nicht geladen werden.";
-      } finally {
-        more.disabled = false;
-      }
-    }
-    more.addEventListener("click", showMessages);
-    showMessages();
-  }
+  // Donation wall forms and notes are handled by wall-ui.js on their own pages.
 
   function shareUrl(page) {
     return new URL(pages[page], location.href).href;
