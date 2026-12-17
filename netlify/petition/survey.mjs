@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { petitionSurveyAnswers, signatures } from "../../db/schema.ts";
-import { syncSurveyAnswer } from "./survey-brevo.mjs";
+import { syncPendingSurveyAnswers } from "./survey-delivery.mjs";
 
 const noStore = { "cache-control": "no-store", "referrer-policy": "no-referrer", "x-content-type-options": "nosniff" };
 const questions = {
@@ -66,13 +66,13 @@ export function createSurveyHandler(getDatabase, env = process.env, fetcher = fe
       const value = answer === null ? null : JSON.stringify(answer);
       const columns = { wishes: "wishes", children_relation: "childrenRelation", interests: "interests", visit_interest: "visitInterest", donation_interest: "donationInterest" };
       const key = columns[question];
-      await db.insert(petitionSurveyAnswers).values({ signatureId: id, [key]: value })
-        .onConflictDoUpdate({ target: petitionSurveyAnswers.signatureId, set: { [key]: value, updatedAt: sql`now()` } });
-      // Preview never reaches Brevo. If syncing fails, keep the stored answer
-      // and let the respondent retry without losing the selected option.
-      if (!preview && answer !== null && !(Array.isArray(answer) && answer.length === 0)) {
-        const synchronized = await syncSurveyAnswer(env.BREVO_API_KEY, signed.email, question, answer, fetcher);
-        if (!synchronized) return reply(503, { message: "Deine Antwort ist gespeichert, aber noch nicht in Brevo angekommen. Bitte versuche es nochmals." });
+      await db.insert(petitionSurveyAnswers).values({ signatureId: id, [key]: value, brevoSyncedAt: null })
+        .onConflictDoUpdate({ target: petitionSurveyAnswers.signatureId, set: { [key]: value, updatedAt: sql`now()`, brevoSyncedAt: null } });
+      // Return success immediately; the scheduled function retries any failed
+      // Brevo sync. The local response remains saved even during an outage.
+      if (!preview && context.waitUntil) {
+        context.waitUntil(syncPendingSurveyAnswers(db, env.BREVO_API_KEY, fetcher, id)
+          .catch(() => console.error("Survey delivery deferred to scheduled retry")));
       }
       return reply(200, { ok: true });
     } catch {
