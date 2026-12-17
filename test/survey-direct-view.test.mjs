@@ -20,3 +20,16 @@ test("a direct link shows all question options but does not store anonymous prev
   assert.match(js, /renderStep\(\);/);
   assert.match(js, /answer === "ja" \? "spenden\.html" : "umfrage-danke\.html"/);
 });
+
+test("single-choice questions advance on selection; relationship options match the approved wording", async () => {
+  const js = await readFile(new URL("../script.js", import.meta.url), "utf8");
+  const api = await readFile(new URL("../netlify/petition/survey.mjs", import.meta.url), "utf8");
+  const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+  assert.match(js, /\["freunde-mit-kindern", "Ich habe Freunde mit Kindern"\]/);
+  assert.doesNotMatch(js, /\["privat", "Ich verbringe privat Zeit mit Kindern"\]/);
+  assert.match(js, /next\.hidden = !question\.multi/);
+  assert.match(js, /!questions\[step\]\.multi && event\.target\.matches/);
+  assert.match(api, /"freunde-mit-kindern"/);
+  assert.doesNotMatch(api, /"privat"/);
+  assert.match(css, /#survey-next\[hidden\] \{ display: none; \}/);
+});
