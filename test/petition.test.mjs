@@ -410,7 +410,7 @@ test("Brevo preflight uses sandbox delivery and never writes a contact", async (
 });
 
 test("Netlify Server exposes the petition and newsletter APIs", () => {
-  assert.deepEqual(serverConfig, { path: ["/api/petition", "/api/newsletter"] });
+  assert.deepEqual(serverConfig, { path: ["/api/petition-survey", "/api/petition", "/api/newsletter", "/api/unsubscribe", "/api/wall"] });
 });
 
 test("Brevo rejects missing, identical or unexpected list IDs", () => {
