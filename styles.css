@@ -2577,3 +2577,12 @@ body[data-page="umfrage"] .footer-grid > div:last-child,
 body[data-page="umfrage-danke"] .footer-grid > div:last-child { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; }
 body[data-page="umfrage"] .footer-grid > div:last-child a,
 body[data-page="umfrage-danke"] .footer-grid > div:last-child a { display: inline-block; }
+
+/* Public financial progress and petition tally on the transparency page. */
+body[data-page="transparenz"] .metric-grid { align-items: stretch; }
+body[data-page="transparenz"] .metric { min-width: 0; }
+.raisenow-live-frame { margin-top: 13px; width: 100%; height: 210px; overflow: hidden; border: 1px solid #dbe4d7; border-radius: 12px; background: #f6f7f2; }
+.raisenow-live-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.metric-source-link { display: inline-block; margin-top: 12px; font-size: .85rem; line-height: 1.45; color: #285c3d; text-decoration: underline; text-underline-offset: 3px; }
+.metric-caption { display: block; margin-top: 12px; font-size: .85rem; color: #4d6252; }
+#transparency-petition-count { overflow-wrap: anywhere; }
