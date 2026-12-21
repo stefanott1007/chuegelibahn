@@ -14,6 +14,13 @@ const unsubscribe = createUnsubscribeHandler(getPetitionDatabase);
 
 export default function handleRequest(request: Request, context: Context) {
   const path = new URL(request.url).pathname;
+  // Forms paused; originals preserved as drafts. Keep the donation wall live.
+  if (["/api/petition", "/api/petition-survey", "/api/newsletter"].includes(path)) {
+    return Response.json(
+      { message: "Diese Anmeldung ist zurzeit pausiert." },
+      { status: 410, headers: { "cache-control": "no-store" } },
+    );
+  }
   if (path === "/api/petition") return petition(request, context);
   if (path === "/api/petition-survey") return survey(request, context);
   if (path === "/api/newsletter") return newsletter(request, context);

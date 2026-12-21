@@ -54,3 +54,15 @@ The pilot is closed by default. Keep `PETITION_LIVE_ENABLED` unset. Do not confi
 Compare all four pages at desktop, tablet and phone widths. Include the open mobile menu, donation amounts, petition confirmation and expanded FAQ items. For screenshot comparisons, freeze animation and video at the same point on both versions.
 
 The refactor preserves the existing design and includes the newer Stefan Ott portrait copy from GitHub. That approved copy update is the intentional difference from the live site at the time of the refactor.
+
+## Temporary pause (21 December 2026)
+
+Petition, post-signature survey and standalone newsletter signup are paused, not deleted.
+All original HTML, API modules, schema, migrations and existing data are retained.
+Public links redirect to home via netlify.toml. Registration APIs return HTTP 410
+before accessing the database or Brevo. The petition scheduled task is disabled.
+Donation wall (/api/wall) and unsubscribe API remain active.
+
+For reactivation remove the redirects and API guard, restore the delivery schedule,
+review consent settings and explicitly enable the production live flags.
+Keep the database while the donation wall is in use.

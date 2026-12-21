@@ -8,3 +8,47 @@
 [dev]
   framework = "#static"
   publish = "."
+
+# Public petition, survey and newsletter paused; originals remain in Git.
+[[redirects]]
+  from = "/petition"
+  to = "/index.html"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/petition.html"
+  to = "/index.html"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/umfrage"
+  to = "/index.html"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/umfrage.html"
+  to = "/index.html"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/umfrage-danke.html"
+  to = "/index.html"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/newsletter"
+  to = "/index.html"
+  status = 302
+  force = true
+
+[[redirects]]
+  from = "/newsletter.html"
+  to = "/index.html"
+  status = 302
+  force = true
+

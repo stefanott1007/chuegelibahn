@@ -11,4 +11,4 @@ export default async function reconcilePetitionJobs(_request, context) {
   await syncPendingSurveyAnswers(db, process.env.BREVO_API_KEY);
 }
 
-export const config = { schedule: "0 */2 * * *" };
+// Scheduled reconciliation paused; restore its schedule when petition reopens.
