@@ -144,7 +144,20 @@
       editButton.addEventListener("click", () => editMessage(note));
       controls.append(editButton);
     }
-    card.append(noteText, meta, controls);
+    card.append(noteText);
+    if (note.message.length > 150) {
+      const expand = element("button", "wall-note-expand", "Ganze Botschaft lesen");
+      expand.type = "button";
+      expand.setAttribute("aria-expanded", "false");
+      expand.addEventListener("click", () => {
+        const opened = card.classList.toggle("wall-note-expanded");
+        expand.setAttribute("aria-expanded", String(opened));
+        expand.textContent = opened ? "Weniger anzeigen" : "Ganze Botschaft lesen";
+        requestAnimationFrame(layoutNotes);
+      });
+      card.append(expand);
+    }
+    card.append(meta, controls);
     return card;
   }
   // Compact, varied card heights in natural reading order, even on mobile.
