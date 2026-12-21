@@ -16,12 +16,12 @@
   <div class="shell wall-entry-grid">
     <div class="wall-entry-intro"><h1>Danke für deine Unterstützung</h1><p>Mit dir kommt die Chügelibahn am Walcheweiher ein Stück näher.</p></div>
     <section class="form-card wall-entry-form" aria-labelledby="wall-entry-heading">
-      <h2 id="wall-entry-heading">Möchtest du noch eine Botschaft für die Pinnwand hinterlassen?</h2>
+      <h2 id="wall-entry-heading">Welche Ideen oder Wünsche hast du für die Kügelibahn?</h2><p class="wall-entry-hint">Ob eine Idee, ein Wunsch oder ein lieber Gruss – schreib uns, was du dir wünschst.</p>
       <form id="wall-form" action="/api/wall" method="post">
         <input type="hidden" name="flow" value="spende-erfolgreich">
         <div hidden aria-hidden="true"><label for="wall-website">Website</label><input id="wall-website" name="website" tabindex="-1" autocomplete="off"></div>
         <div class="field"><label for="wall-name">Dein Name</label><input id="wall-name" name="name" maxlength="80" required autocomplete="given-name" placeholder="Dein Vorname oder Wunschname"></div>
-        <div class="field"><label for="wall-message">Deine Botschaft</label><textarea id="wall-message" name="message" maxlength="350" minlength="2" rows="4" required placeholder="Dein Gruss, dein Wunsch oder ein paar liebe Worte … 💚"></textarea></div>
+        <div class="field"><label for="wall-message">Deine Ideen, Wünsche oder Botschaft</label><textarea id="wall-message" name="message" maxlength="350" minlength="2" rows="4" required placeholder="Was würdest du dir für die Kügelibahn wünschen?"></textarea></div>
         <p class="smallprint wall-publish-note">Mit dem Abschicken wird deine Botschaft öffentlich auf der Pinnwand angezeigt.</p>
         <button class="btn full" type="submit">Botschaft auf die Pinnwand hängen ↗</button>
         <p id="wall-error" role="alert" class="smallprint" hidden></p>
