@@ -2751,3 +2751,36 @@ body[data-page="pinnwand"] .wall-sentinel { height:1px;margin-top:20px; }
 /* A short, friendly thank-you wall form without extra choice controls. */
 .wall-entry-form .wall-publish-note{margin:8px 0 16px;color:#506653;line-height:1.45}
 .wall-entry-form input:disabled,.wall-edit-dialog input:disabled{opacity:.55;cursor:not-allowed}
+
+/* Padlet-like readable community notes, preserving the original pastel palette. */
+body[data-page="pinnwand"] .wall-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+body[data-page="pinnwand"] .wall-note { border-radius:17px;padding:16px 15px 13px; }
+body[data-page="pinnwand"] .wall-note-text,
+body[data-page="pinnwand"] .wall-letter-hand .wall-note-text,
+body[data-page="pinnwand"] .wall-letter-marker .wall-note-text,
+body[data-page="pinnwand"] .wall-letter-serif .wall-note-text {
+  font-family:Arial,Helvetica,sans-serif;font-size:1rem;font-weight:500;font-style:normal;
+  letter-spacing:normal;line-height:1.47;margin:0 0 12px;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;line-clamp:6;overflow:hidden;
+}
+body[data-page="pinnwand"] .wall-note-expanded .wall-note-text {
+  display:block;-webkit-line-clamp:unset;line-clamp:unset;overflow:visible;
+}
+body[data-page="pinnwand"] .wall-note-expand {
+  display:block;border:0;background:transparent;padding:2px 0 10px;color:inherit;
+  font:700 .82rem Arial,Helvetica,sans-serif;text-decoration:underline;text-underline-offset:3px;
+  cursor:pointer;text-align:left;
+}
+body[data-page="pinnwand"] .wall-note-expand:focus-visible {outline:2px solid currentColor;outline-offset:3px;}
+body[data-page="pinnwand"] .wall-note-meta {font-weight:650;}
+.wall-entry-form .wall-entry-hint {font-size:1rem;line-height:1.55;color:#47634c;margin:0 0 20px;}
+@media(max-width:720px){
+  body[data-page="pinnwand"] .wall-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;}
+  body[data-page="pinnwand"] .wall-note {padding:13px 12px 11px;}
+  body[data-page="pinnwand"] .wall-note-text,
+  body[data-page="pinnwand"] .wall-letter-hand .wall-note-text,
+  body[data-page="pinnwand"] .wall-letter-marker .wall-note-text,
+  body[data-page="pinnwand"] .wall-letter-serif .wall-note-text {font-size:.88rem;line-height:1.45;}
+  body[data-page="pinnwand"] .wall-note-expand {font-size:.74rem;}
+}
+@media(max-width:335px){body[data-page="pinnwand"] .wall-grid{grid-template-columns:1fr;}}
